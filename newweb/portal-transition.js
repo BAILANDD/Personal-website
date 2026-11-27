@@ -40,7 +40,7 @@
       const vault = document.createElement('canvas');
       const glow = document.createElement('div');
       glow.className = 'portal-gate-glow';
-      const paintVault = window.createPortalTunnel?.(vault, {grid: true});
+      const paintVault = window.createPortalTunnel?.(vault, {ascii: true});
       if (!paintVault) {
         location.assign(link.getAttribute('href'));
         return;
@@ -96,6 +96,9 @@
           const fade = exit * exit * (3 - 2 * exit);
           gallery.style.visibility = 'visible';
           overlay.style.opacity = 1 - fade;
+          // Decelerate into the real page's exact size before handing off navigation.
+          const arrivalScale = 1 - .12 * (1 - exit) ** 3;
+          gallery.style.transform = `scale(${arrivalScale})`;
           if (exit === 1) {
             location.assign(destination.href);
             return;

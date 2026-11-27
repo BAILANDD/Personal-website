@@ -59,7 +59,7 @@
     return art;
   }
 
-  window.createPortalTunnel = (canvas, {grid = false} = {}) => {
+  window.createPortalTunnel = (canvas, {grid = false, ascii = false} = {}) => {
     const gl = canvas.getContext('webgl', {alpha: false, antialias: true});
     if (!gl) return null;
     canvas.width = Math.min(1050, Math.max(2, Math.round(innerWidth * .8)));
@@ -97,6 +97,7 @@
     `) || !shader(gl.FRAGMENT_SHADER, `
       precision mediump float;
       uniform sampler2D decals;
+      ${ascii ? 'uniform sampler2D glyphs;' : ''}
       varying vec2 wall;
       varying float depth;
       void main() {
@@ -108,7 +109,16 @@
         vec3 base = vec3(.075,.095,.255);
         vec3 cyan = vec3(.27,.59,.96), periwinkle = vec3(.36,.36,.82);
         vec3 surface = mix(base,mix(cyan,periwinkle,tint),light) + vec3(.04,.12,.17)*pow(fold,8.0)*ripple;
-        ${grid ? `
+        ${ascii ? `
+        base = vec3(.045,.29,.65);
+        vec2 tile = vec2(wall.x * 128.0, s * 6.0);
+        float glyph = min(7.0, floor(light * 8.0));
+        float ink = texture2D(glyphs, vec2((glyph + fract(tile.x)) / 8.0, fract(tile.y))).a;
+        ink *= 1.0 - smoothstep(12.0, 22.0, depth);
+        vec3 paper = mix(vec3(.15,.43,.79), vec3(.39,.72,.96), light);
+        vec3 pigment = mix(vec3(.58,.89,1.0), vec3(1.0,.94,.76), tint * fold);
+        surface = mix(paper, pigment, ink * .93);
+        ` : grid ? `
         vec2 mesh = vec2(wall.x * 28.0, s * 1.12);
         vec2 cell = abs(fract(mesh + .5) - .5);
         float line = 1.0 - smoothstep(.012, .054, min(cell.x, cell.y));
@@ -149,9 +159,25 @@
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    if (ascii) {
+      const atlas = document.createElement('canvas');
+      atlas.width = 256;
+      atlas.height = 32;
+      const context = atlas.getContext('2d');
+      context.font = '24px monospace';
+      context.textAlign = 'center';
+      context.textBaseline = 'middle';
+      context.fillStyle = '#fff';
+      [...'.:+*xo#@'].forEach((char, i) => context.fillText(char, i * 32 + 16, 16));
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.uniform1i(gl.getUniformLocation(program, 'glyphs'), 1);
+    }
     gl.enable(gl.DEPTH_TEST);
     gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.clearColor(.075, .095, .255, 1);
+    gl.clearColor(...(ascii ? [.045, .29, .65, 1] : [.075, .095, .255, 1]));
     const focal = Math.max(canvas.width, canvas.height) * .65;
     gl.uniform2f(gl.getUniformLocation(program, 'scale'), 2 * focal / canvas.width, 2 * focal / canvas.height);
     const forward = gl.getUniformLocation(program, 'forward');

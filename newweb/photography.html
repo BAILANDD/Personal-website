@@ -1,1 +1,25 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Photography — Zhuanz</title><meta name="description" content="个人摄影与生活影像"><link rel="stylesheet" href="project.css"><link rel="stylesheet" href="photography.css"></head><body><header class="desktop-bar"><a href="index.html#from-photography">← Back to Desktop</a><span>PHOTOGRAPHY / PERSONAL ARCHIVE</span></header><main class="photo-window project-window"><div class="window-bar"><span>▧ Photography</span><a href="index.html#from-photography" aria-label="关闭摄影页面并返回桌面">×</a></div><div class="photo-content"><header><p class="eyebrow">THROUGH THE ARCH</p><h1>Photography</h1><p>一些风景，一些日常，一些想留下来的瞬间。</p><p class="placeholder-notice">当前为画廊结构预览，所有卡片均为占位内容，尚未上传真实摄影作品。</p></header><nav class="album-tabs" aria-label="相册分类"></nav><div id="photo-grid"></div><p id="photo-count" aria-live="polite"></p></div></main><dialog id="photo-viewer" aria-labelledby="photo-caption"><header><span id="preview-index"></span><button id="preview-close" aria-label="关闭大图">×</button></header><div id="preview-image"></div><h2 id="photo-caption"></h2><p id="preview-meta"></p><footer><button id="preview-prev" aria-label="上一张照片">← 上一张</button><button id="preview-next" aria-label="下一张照片">下一张 →</button></footer></dialog><script src="photos.js"></script><script src="photography.js?v=gallery-ready"></script></body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Photography / 轨道影像档案</title>
+<style>
+:root{color-scheme:light;background:#72caff;color:#122955;font:13px/1.5 ui-monospace,Menlo,monospace;--acid:#fff4bc;--line:#426cae}
+*{box-sizing:border-box}body{margin:0}button,a{color:inherit}button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:2px solid var(--acid);outline-offset:4px}
+main{max-width:1440px;margin:auto;padding:clamp(12px,3vw,36px)}.caption{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.stage{position:relative;isolation:isolate;overflow:hidden;height:max(340px,calc(100svh - 115px));background:radial-gradient(ellipse at center,#e1f8ff6e,transparent 67%);touch-action:none;cursor:grab}.stage:active{cursor:grabbing}.stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.map{z-index:2}.pin,.film{position:absolute;left:0;top:0;translate:-50% -50%;}.pin{z-index:6;white-space:nowrap;background:#fff6e7ef;border:1px solid #7f9a85;color:#18285d;padding:4px 8px}.pin[aria-pressed=true],.places button[aria-pressed=true]{background:var(--acid);color:#15201b}.film{width:clamp(79px,18%,193px);padding:0;background:none;border:0;will-change:transform;cursor:pointer}.film img{display:block;width:100%;aspect-ratio:1.62;object-fit:cover}.film[hidden],.pin[hidden]{display:none}
+.places{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;margin:8px 0 0}.places button,.close{color:#18285d;border:1px solid var(--line);background:#fff9eb;padding:6px 10px}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+dialog{padding:clamp(10px,2vw,24px);width:min(1050px,95vw);max-height:94svh;border:1px solid #708078;background:#fff7e8;color:inherit}dialog::backdrop{background:#183b7899}.caption{margin-bottom:12px}.picture{position:relative;aspect-ratio:var(--ratio);overflow:hidden;--scan:63%;touch-action:pan-y}.picture img{position:absolute;inset:0;width:100%;height:100%;display:block}.original{mask-image:linear-gradient(90deg,#000 calc(var(--scan) - 7%),transparent calc(var(--scan) + 7%))}.beam{position:absolute;left:var(--scan);top:0;bottom:0;width:1px;background:#ddff9669;box-shadow:0 0 12px #ddff96;pointer-events:none}.credit{display:inline-block;margin-top:10px;color:#294372}
+body{background:linear-gradient(165deg,#1477e0 0%,#66c2fa 48%,#bcecff 100%);min-height:100svh}
+.pin,.places button,.close{box-shadow:2px 2px #285aa980}
+.desktop-return{position:absolute;z-index:7;top:clamp(12px,3vw,36px);left:clamp(12px,3vw,36px);padding:5px 9px;border:1px solid var(--line);background:#fff9eb;box-shadow:2px 2px #285aa980;text-decoration:none}
+</style></head>
+<body><a class="desktop-return" href="index.html#from-photography">← 返回桌面</a><main>
+<div class="stage" id="stage" tabindex="0" aria-label="ASCII 地球：拖动或用方向键旋转，滚轮、双指或加减键缩放"><canvas id="map" class="map"></canvas></div>
+<nav class="places" aria-label="摄影地点"></nav>
+<p id="status" class="sr-only" aria-live="polite"></p>
+</main>
+<dialog id="viewer"><div class="caption"><strong id="caption"></strong><button class="close" aria-label="关闭照片">关闭 ×</button></div>
+<div class="picture"><img id="ascii" alt="" aria-hidden="true"><img id="original" class="original" alt=""><i class="beam" aria-hidden="true"></i></div><a class="credit" id="credit">示例照片来源 ↗</a>
+</dialog>
+<script src="photography-globe.js?v=ascii-orbit" defer></script>
+</body></html>
