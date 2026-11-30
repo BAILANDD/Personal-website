@@ -1,0 +1,17 @@
+@media (hover: hover) and (pointer: fine) {
+  :root {
+    --pixel-cursor: url("assets/cursors/arrow.png") 1 1;
+    cursor: var(--pixel-cursor), default;
+  }
+
+  /* The artwork stays the same; fallbacks still distinguish clickable controls. */
+  :is(a[href], button, summary, [role="button"], input[type="button"],
+      input[type="submit"], input[type="reset"], input[type="image"]):not(:disabled):not([aria-disabled="true"]),
+  .arch-entry a[href] > path {
+    cursor: var(--pixel-cursor), pointer !important;
+  }
+
+  :is(button:disabled, input:disabled, a[aria-disabled="true"], [role="button"][aria-disabled="true"]) {
+    cursor: var(--pixel-cursor), default !important;
+  }
+}
