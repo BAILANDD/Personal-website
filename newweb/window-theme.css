@@ -1,0 +1,120 @@
+:root {
+  --window-ink: #171717;
+  --window-blue: #030894;
+  --window-light: #fff;
+  --window-shadow: #808080;
+  --window-edge: #424242;
+  --window-chrome: #c0c0c0;
+  --window-surface: #cecbcb;
+  --window-field: #f1f1f2;
+  --window-hover: #e1dfdf;
+  --window-frame-border: var(--window-light) var(--window-shadow) var(--window-edge) var(--window-light);
+  --window-frame-shadow: 0 0 0 1px var(--window-shadow), 3px 4px var(--window-edge), 7px 9px 17px #0003;
+  --window-button-border: var(--window-light) var(--window-edge) var(--window-edge) var(--window-light);
+}
+
+:is(.window, .explorer, .project-window, .index-window, #image-viewer, #viewer) {
+  border: 2px solid;
+  border-color: var(--window-frame-border);
+  border-radius: 7px;
+  background: var(--window-surface);
+  color: var(--window-ink);
+  box-shadow: var(--window-frame-shadow);
+}
+
+:is(.window, .explorer, .project-window, .index-window, #image-viewer, #viewer)
+:is(.titlebar, .explorer-title, .window-bar, .small-bar, .classic-dialog-title) {
+  color: var(--window-light);
+  background: var(--window-blue);
+  border-bottom: 1px solid var(--window-edge);
+  box-shadow: inset 0 1px #ffffff47;
+}
+
+:is(.explorer-toolbar, .explorer-status, .address-bar, .window-footer, .explorer-menu, .case-structure, .explorer-case-head) {
+  background: var(--window-chrome);
+  border-color: var(--window-shadow);
+}
+:is(.explorer-path, .address-bar > div) {
+  color: var(--window-ink);
+  background: var(--window-field);
+  border-color: var(--window-shadow);
+}
+:is(.explorer-path button, .explorer-menu a):hover { background: var(--window-hover); }
+.explorer-scroll { scrollbar-color: var(--window-shadow) var(--window-hover); }
+.window .contact-list li { border-color: var(--window-shadow); }
+.window .contact-list a { color: var(--window-blue); }
+.window .resume-download-ready:hover { background: var(--window-hover); }
+
+:is(.window .titlebar button, .window .titlebar span, #motion, .resume-download, .explorer-close,
+    .explorer-toolbar > button, .window-bar > a, .back-home, .experiment-links a,
+    .classic-dialog-title button, #viewer .scan-modes button) {
+  color: var(--window-ink);
+  background: var(--window-chrome);
+  border: 2px solid;
+  border-color: var(--window-button-border);
+  border-radius: 2px;
+  box-shadow: inset -1px -1px var(--window-shadow);
+}
+
+:is(.window .titlebar button, #motion, .resume-download-ready, .explorer-close,
+    .explorer-toolbar > button, .window-bar > a, .back-home, .experiment-links a,
+    .classic-dialog-title button, #viewer .scan-modes button):active:not(:disabled) {
+  border-color: var(--window-edge) var(--window-light) var(--window-light) var(--window-edge);
+  box-shadow: inset 1px 1px var(--window-shadow);
+}
+
+:is(.explorer-card, .project-card) {
+  background: var(--window-chrome);
+  border-color: var(--window-button-border);
+  box-shadow: 3px 3px var(--window-shadow);
+}
+.explorer-card:hover { box-shadow: 3px 3px var(--window-edge); }
+:is(.ops-cover, .folder-tabs a, .empty-state, .year, .section-number) {
+  background: var(--window-hover);
+  border-color: var(--window-shadow);
+  color: var(--window-ink);
+}
+:is(.folder-tabs a[aria-current], #contents a[aria-current], #viewer .scan-modes button[aria-pressed="true"]) {
+  background: var(--window-blue);
+  border-color: var(--window-blue);
+  color: var(--window-light);
+}
+:is(.explorer-card small, .explorer-case-head span, .explorer-switch, .case-structure div, .folder-tabs,
+    .card-meta, .detail-meta-block, .detail-video-link, .explorer-detail .detail-meta-block,
+    .explorer-detail .detail-video-link) {
+  border-color: var(--window-shadow);
+}
+:is(.explorer header > p, .explorer-card p, .explorer-detail .detail-copy, .explorer-empty,
+    .catalog-heading p:not(.eyebrow), .project-card p, .case-structure small, .empty-state p,
+    .eyebrow, .subtitle, .detail-copy, #utility-content, #utility-content .empty-hint) {
+  color: #383838;
+}
+
+:is(.explorer, #image-viewer, #viewer)::backdrop { background: #0006; }
+:is(.explorer, .window, .project-window, .index-window, #image-viewer, #viewer) :is(button, a, input):focus-visible {
+  outline: 2px solid var(--window-blue);
+  outline-offset: 2px;
+}
+:is(.window .titlebar, .explorer-title, .window-bar, .classic-dialog-title) :is(button, a):focus-visible {
+  outline-color: var(--window-light);
+}
+#viewer,
+#image-viewer { padding: 0; }
+.classic-dialog-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  padding: 5px 9px 5px 12px;
+  min-height: 35px;
+  font-weight: bold;
+}
+.classic-dialog-title button {
+  position: static;
+  padding: 2px 7px;
+  line-height: 1;
+}
+.classic-dialog-content { padding: clamp(10px, 2vw, 24px); }
+#viewer .scan-range input { accent-color: var(--window-blue); }
+#viewer .credit { color: var(--window-blue); }

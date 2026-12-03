@@ -1,33 +1,54 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Photography / 轨道影像档案</title>
-<style>
-:root{color-scheme:light;background:#72caff;color:#122955;font:13px/1.5 ui-monospace,Menlo,monospace;--acid:#fff4bc;--line:#426cae}
-*{box-sizing:border-box}body{margin:0}button,a{color:inherit}button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:2px solid var(--acid);outline-offset:4px}
-main{max-width:1440px;margin:auto;padding:clamp(12px,3vw,36px)}.caption{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:10px}
-.stage{position:relative;isolation:isolate;overflow:hidden;height:max(340px,calc(100svh - 115px));background:radial-gradient(ellipse at center,#e1f8ff6e,transparent 67%);touch-action:none;cursor:grab}.stage:active{cursor:grabbing}.stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.map{z-index:2}.pin,.film{position:absolute;left:0;top:0;translate:-50% -50%;}.pin{z-index:6;white-space:nowrap;background:#fff6e7ef;border:1px solid #7f9a85;color:#18285d;padding:4px 8px}.pin[aria-pressed=true],.places button[aria-pressed=true]{background:var(--acid);color:#15201b}.film{width:clamp(79px,18%,193px);padding:0;background:none;border:0;will-change:transform;cursor:pointer}.film img{display:block;width:100%;aspect-ratio:1.62;object-fit:cover}.film[hidden],.pin[hidden]{display:none}
-.places{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;margin:8px 0 0}.places button,.close{color:#18285d;border:1px solid var(--line);background:#fff9eb;padding:6px 10px}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-dialog{padding:clamp(10px,2vw,24px);width:min(1050px,95vw);max-height:94svh;border:1px solid #708078;background:#fff7e8;color:inherit}dialog::backdrop{background:#183b7899}.caption{margin-bottom:12px}.picture{position:relative;aspect-ratio:var(--ratio);overflow:hidden;--scan:63%;touch-action:pan-y}.picture img{position:absolute;inset:0;width:100%;height:100%;display:block}.original{mask-image:linear-gradient(90deg,#000 calc(var(--scan) - 7%),transparent calc(var(--scan) + 7%))}.beam{position:absolute;left:var(--scan);top:0;bottom:0;width:1px;background:#ddff9669;box-shadow:0 0 12px #ddff96;pointer-events:none}.credit{display:inline-block;margin-top:10px;color:#294372}
-body{background:linear-gradient(165deg,#1477e0 0%,#66c2fa 48%,#bcecff 100%);min-height:100svh}
-.pin,.places button,.close{box-shadow:2px 2px #285aa980}
-.desktop-return{position:absolute;z-index:7;top:clamp(12px,3vw,36px);left:clamp(12px,3vw,36px);padding:5px 9px;border:1px solid var(--line);background:#fff9eb;box-shadow:2px 2px #285aa980;text-decoration:none}
-.scan-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:12px}
-.scan-range{display:flex;flex:1 1 220px;align-items:center;gap:8px;white-space:nowrap}
-.scan-range input{flex:1;min-width:0;accent-color:#294372}
-.scan-modes{display:flex;flex-wrap:wrap;gap:5px}
-.scan-modes button{padding:4px 8px;border:1px solid var(--line);background:#fff9eb}
-.scan-modes button[aria-pressed="true"]{background:#294372;color:#fff}
-.scan-controls :focus-visible{outline:2px solid #294372;outline-offset:2px}
-.picture[data-mode="ascii"] .original,.picture:not([data-mode="split"]) .beam{visibility:hidden}
-.picture[data-mode="photo"] .original{mask-image:none}
-</style><link rel="stylesheet" href="cursors.css"></head>
-<body><a class="desktop-return" href="index.html#from-photography">← 返回桌面</a><main>
-<div class="stage" id="stage" tabindex="0" aria-label="ASCII 地球：拖动或用方向键旋转，滚轮、双指或加减键缩放"><canvas id="map" class="map"></canvas></div>
-<nav class="places" aria-label="摄影地点"></nav>
-<p id="status" class="sr-only" aria-live="polite"></p>
-</main>
-<dialog id="viewer"><div class="caption"><strong id="caption"></strong><button class="close" aria-label="关闭照片">关闭 ×</button></div>
+<head>
+  <meta charset="utf-8">
+  <script>
+    if (new URLSearchParams(location.search).get('preview') === 'portal') {
+      document.documentElement.classList.add('photo-portal-preview');
+    }
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Photography — Zhuanz</title>
+  <link rel="stylesheet" href="photography.css?v=chapter-only">
+  <link rel="stylesheet" href="cursors.css">
+  <link rel="stylesheet" href="window-theme.css">
+</head>
+<body class="photo-page">
+  <div class="studio-wordmark"><span>BailanDD</span></div>
+  <main class="work-sections">
+    <section id="photography" class="photo-intro" data-ruler-section aria-labelledby="photography-title">
+  <header class="photo-header">
+    <a class="desktop-return" href="index.html#from-photography">← 返回桌面</a>
+    <h1 id="photography-title">Photography</h1>
+  </header>
+  <div class="photo-gallery">
+    <div class="stage" id="stage" tabindex="0" aria-label="拖动地球或空白处旋转地球。指向照片环带时用滚轮旋转，或按 Shift 加左右方向键。按住 Option 滚动可缩放地球">
+      <canvas class="map" id="map" aria-hidden="true"></canvas>
+    </div>
+    <p id="status" class="photo-status" aria-live="polite"></p>
+  </div>
+    </section>
+    <section id="sketch" class="work-chapter sketch-chapter" data-ruler-section="Sketch" aria-label="Sketch · 日常漫画">
+      <div class="sketch-placeholder" role="img" aria-label="日常漫画作品占位">
+        <span></span><span></span><span></span>
+        <small>作品待加入</small>
+      </div>
+    </section>
+    <section id="short-films" class="work-chapter film-chapter" data-ruler-section="Short Films" aria-label="Short Films">
+      <div class="film-placeholder"><small>短片待加入</small></div>
+    </section>
+  </main>
+  <nav class="work-ruler" aria-label="作品章节导航" hidden>
+    <div class="work-ruler-track">
+      <div class="work-ruler-ticks" aria-hidden="true"></div>
+      <div class="work-ruler-marks" aria-hidden="true"></div>
+      <div class="work-ruler-cursor" aria-hidden="true"><span>000%</span></div>
+      <input class="work-ruler-input" type="range" min="0" max="1000" step="1" value="0" aria-label="页面位置">
+    </div>
+    <div class="work-ruler-links"></div>
+  </nav>
+<dialog id="viewer" aria-labelledby="caption"><div class="classic-dialog-title"><strong id="caption"></strong><button class="close" aria-label="关闭照片">关闭 ×</button></div>
+<div class="classic-dialog-content">
 <div class="picture" data-mode="split"><img id="ascii" alt="" aria-hidden="true"><img id="original" class="original" alt=""><i class="beam" aria-hidden="true"></i></div>
 <div class="scan-controls">
   <label class="scan-range">扫描位置 <input id="scan" type="range" min="0" max="100" value="63"></label>
@@ -38,6 +59,9 @@ body{background:linear-gradient(165deg,#1477e0 0%,#66c2fa 48%,#bcecff 100%);min-
   </div>
 </div>
 <a class="credit" id="credit">示例照片来源 ↗</a>
+</div>
 </dialog>
-<script src="photography-globe.js?v=ascii-scan" defer></script>
-</body></html>
+<script src="photography-globe.js?v=white-canvas" defer></script>
+<script src="work-ruler.js?v=ruler-emphasis" defer></script>
+</body>
+</html>

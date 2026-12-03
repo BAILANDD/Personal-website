@@ -36,30 +36,52 @@
  const toView=v=>basis[0].map((_,i)=>basis[0][i]*v[0]+basis[1][i]*v[1]+basis[2][i]*v[2]);
  const locationVector=({lat,lon})=>[Math.cos(lat*rad)*Math.sin(lon*rad),Math.sin(lat*rad),Math.cos(lat*rad)*Math.cos(lon*rad)];
  const pointers=new Map();
+ const orbitRoll=-.21;
+ let orbitOffset=0,orbitTime=0;
  let active=-1,since=0,target=null,films=[],w,h,cx,cy,baseRadius,zoom=1;
+ function orbitSize(){
+  const radius=baseRadius*zoom;
+  return {a:Math.min(w*.41,radius*1.84),b:radius*.48};
+ }
+ function isOnOrbit(clientX,clientY){
+  const bounds=stage.getBoundingClientRect();
+  const dx=clientX-bounds.left-cx,dy=clientY-bounds.top-cy;
+  const cos=Math.cos(orbitRoll),sin=Math.sin(orbitRoll);
+  const x=dx*cos+dy*sin,y=-dx*sin+dy*cos;
+  const {a,b}=orbitSize();
+  const angle=Math.atan2(y/b,x/a);
+  return Math.hypot(x-a*Math.cos(angle),y-b*Math.sin(angle))<16;
+ }
  const setZoom=value=>{zoom=Math.max(.65,Math.min(2.6,value));};
- const pins=[],buttons=[];
+ const pins=[];
  for(const [i,loc] of locations.entries()){
   const pin=document.createElement('button');pin.className='pin';pin.textContent='◆ '+loc.name;stage.append(pin);pins.push(pin);
-  const b=document.createElement('button');b.textContent=loc.name;$('.places').append(b);buttons.push(b);
-  for(const node of [pin,b]){node.setAttribute('aria-pressed','false');node.onclick=()=>select(i);}
+  pin.setAttribute('aria-pressed','false');
+  pin.onclick=()=>select(i);
  }
  function resize(){
-  const rect=stage.getBoundingClientRect(),d=Math.min(devicePixelRatio,2);w=rect.width;h=rect.height;cx=w/2;cy=h*.5;baseRadius=Math.min(w*.30,h*.36);
+  const rect=stage.getBoundingClientRect(),d=Math.min(devicePixelRatio,2);w=rect.width;h=rect.height;const compact=matchMedia('(max-width: 720px)').matches;
+  const portal=document.documentElement.classList.contains('photo-portal-preview');
+  cx=w*(compact ? (portal ? .5 : .54) : .535);cy=h*.5;
+  baseRadius=Math.min(w*(compact ? (portal ? .39 : .36) : .31),h*(portal ? .63 : .47));
   map.width=Math.round(w*d);map.height=Math.round(h*d);m.setTransform(d,0,0,d,0,0);
  }
  new ResizeObserver(resize).observe(stage);resize();
  function select(i){
   active=i; since=performance.now();target=locationVector(locations[i]);
+  orbitOffset=orbitTime=0;
   films.forEach(f=>f.remove());
   films=locations[i].photos.map(p=>{
    const b=document.createElement('button');b.className='film';b.hidden=true;
-   const im=document.createElement('img');im.src='assets/photography/'+p[0]+'.webp';im.alt='';
+   const im=document.createElement('img');im.src='assets/photography/'+p[0]+'.webp';im.alt='';im.draggable=false;
    b.setAttribute('aria-label', '查看照片：'+p[1]);
-   b.append(im);b.onclick=()=>open(p,b);stage.append(b);return b;
+   b.title='滚轮旋转照片环带，点击查看';
+   b.append(im);
+   b.onclick=()=>open(p,b);
+   stage.append(b);return b;
   });
-  [...pins,...buttons].forEach((b,j)=>b.setAttribute('aria-pressed',String(j%locations.length===i)));
-  $('#status').textContent=locations[i].name+' / '+films.length+' 张影像 · 点击环带中的照片';
+  pins.forEach((pin,index)=>pin.setAttribute('aria-pressed',String(index===i)));
+  $('#status').textContent=locations[i].name+' / '+films.length+' 张影像 · 在环带上滚动旋转，点击照片查看';
  }
  function open(p,trigger){
   $('#ascii').src='assets/photography/'+p[0]+'-ascii.svg';$('#original').src='assets/photography/'+p[0]+'.webp';$('#original').alt=p[2];
@@ -105,10 +127,25 @@
  });
  for(const type of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(type,e=>pointers.delete(e.pointerId));
  stage.addEventListener('wheel',e=>{
-  e.preventDefault();
-  setZoom(zoom*Math.exp(-e.deltaY*(e.deltaMode===1?.021:e.deltaMode===2?.3:.0015)));
+  const scale=e.deltaMode===1?.021:e.deltaMode===2?.3:.0015;
+  if(active>=0&&(e.target.closest('.film')||(!e.target.closest('button')&&isOnOrbit(e.clientX,e.clientY)))){
+   e.preventDefault();
+   const delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+   orbitOffset=(orbitOffset+delta*scale*3)%(2*Math.PI);
+   return;
+  }
+  if(e.altKey || document.documentElement.classList.contains('photo-portal-preview')){
+   e.preventDefault();
+   setZoom(zoom*Math.exp(-e.deltaY*scale));
+  }
  },{passive:false});
  stage.addEventListener('keydown',e=>{
+  const horizontal=e.key==='ArrowLeft'||e.key==='ArrowRight';
+  if(active>=0&&horizontal&&(e.target.closest('.film')||(e.target===stage&&e.shiftKey))){
+   orbitOffset+=e.key==='ArrowLeft'?.24:-.24;
+   e.preventDefault();
+   return;
+  }
   if(e.target!==stage)return;
   const turns={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]};
   if(turns[e.key]){target=null;rotate(...turns[e.key],0,.16);}
@@ -127,7 +164,7 @@
    if(distance<.006)target=null;
    else rotate(length>1e-7?y/length:1,length>1e-7?-x/length:0,0,
     distance*(reduced.matches?1:Math.min(1,dt*.008)));
-  }else if(!pointers.size&&!reduced.matches)rotate(...basis[1],-dt*.00015);
+  }else if(!pointers.size&&!reduced.matches&&!$('#viewer').open)rotate(...basis[1],-dt*.00015);
   const r=baseRadius*zoom;
   m.clearRect(0,0,w,h);
   m.fillStyle='#175bad';m.beginPath();m.arc(cx,cy,r,0,Math.PI*2);m.fill();
@@ -152,11 +189,14 @@
    p.style.left=cx+x*r+'px';p.style.top=cy-y*r+'px';
   });
   if(active>=0){
-   const a=Math.min(w*.41,r*1.84),b=r*.48,roll=-.21;
-   const project=t=>{const x=a*Math.cos(t),y=b*Math.sin(t);return [cx+x*Math.cos(roll)-y*Math.sin(roll),cy+x*Math.sin(roll)+y*Math.cos(roll)];};
+   const {a,b}=orbitSize();
+   const project=t=>{const x=a*Math.cos(t),y=b*Math.sin(t);return [cx+x*Math.cos(orbitRoll)-y*Math.sin(orbitRoll),cy+x*Math.sin(orbitRoll)+y*Math.cos(orbitRoll)];};
+   m.beginPath();m.ellipse(cx,cy,a,b,orbitRoll,0,2*Math.PI);
+   m.strokeStyle='#7761ab65';m.stroke();
    const time=Math.max(0,(now-since)/1000);
+   if(!reduced.matches&&!$('#viewer').open)orbitTime+=dt/1000;
    films.forEach((f,i)=>{
-    const t=reduced.matches?.43+i*1.64:Math.PI*1.45+i*1.57+2.7*(1-Math.exp(-time*1.1))+.19*time;
+    const t=orbitOffset+(reduced.matches?.43+i*1.64:Math.PI*1.45+i*1.57+2.7*(1-Math.exp(-orbitTime*1.1))+.19*orbitTime);
     const z=Math.sin(t),[x,y]=project(t),s=.72+z*.23;
     f.hidden=false;f.style.left=x+'px';f.style.top=y+'px';f.style.zIndex=z>=0?4:1;
     f.style.transform='scale('+s+') rotate('+(-9+z*5)+'deg)';f.style.opacity=reduced.matches?1:Math.min(1,time*2.2);
