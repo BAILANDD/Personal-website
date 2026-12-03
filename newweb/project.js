@@ -1,5 +1,10 @@
-const projectId = new URLSearchParams(location.search).get('project') || 'tastoid';
-const project = window.PORTFOLIO_PROJECTS[projectId];
+const params = new URLSearchParams(location.search);
+const projectId = params.get('project') || 'tastoid';
+const records = window.PORTFOLIO_PROJECTS;
+const project = Object.hasOwn(records, projectId) ? records[projectId] : null;
+if (project) {
+  document.querySelector('.back-home').href = 'index.html#design/' + encodeURIComponent(projectId);
+}
 const article = document.querySelector('#project-content');
 const escape = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 if (!project) {
@@ -23,6 +28,7 @@ if (!project) {
   });
   article.querySelectorAll('img').forEach((image,i) => {
     image.loading=i===0?'eager':'lazy';image.decoding='async';
+    if (i===0) image.setAttribute('data-design-cover','');
     const button=document.createElement('button');button.className='artwork';
     button.setAttribute('aria-label',`放大查看：${image.alt}`);
     image.replaceWith(button);button.append(image);

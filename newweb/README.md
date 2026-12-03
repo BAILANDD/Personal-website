@@ -8,7 +8,7 @@ Home → Design directory → project detail → Design directory. Operations ha
 
 ## Shared design template
 
-The homepage File Explorer has a Design → TASTOID motion prototype in `explorer-motion.js` and `explorer-lightbox.js`. The official GSAP 3.15.1 browser bundles (core, Flip and ScrollTrigger) are vendored from npm so the prototype also works when opening `index.html` directly, without a CDN or a build step.
+The Design workspace uses `design-workspace.js` and `design-workspace.css` for its directory and project previews. The URL hash stores the selected project, and Open Project opens the matching standalone detail page. `design-transition.js` connects the preview and detail covers with a shared transition on supported browsers.
 
 All seven projects use `project.html?project=ID`, `project.css`, and `project.js`. `projects.js` stores the content, cover, metadata and section list. `bodyHtml` contains the original ordered content blocks; the shared renderer applies the new style, chapter navigation and image enlargement.
 

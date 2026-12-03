@@ -12,7 +12,6 @@ window.OPERATIONS_CASES = {
 };
 
 window.operationsViews = function (esc) {
-  const entries = Object.entries(window.OPERATIONS_CASES);
   const sections = {
     overview: 'Project Overview · 项目概览',
     background: 'Background & Objectives · 项目背景与目标',
@@ -22,19 +21,6 @@ window.operationsViews = function (esc) {
     reflection: 'Reflection · 项目复盘',
     gallery: 'Gallery · 活动物料与图片'
   };
-  function card([id, item]) {
-    const route = '#operations/' + id;
-    const cover = item.cover
-      ? '<img src="' + esc(item.cover) + '" alt="">'
-      : '<div class="ops-cover"><img src="assets/work.webp" alt=""></div>';
-    return `<a class="explorer-card ops-card ${item.featured ? 'ops-featured' : ''}" href="${route}" data-route="${route}">
-      ${cover}<h2>${esc(item.title)}</h2><p>${esc(item.subtitle)}</p>${item.credit ? '<small>' + esc(item.credit) + '</small>' : ''}</a>`;
-  }
-  function catalog() {
-    return `<div class="explorer-catalog"><header><h1>Operations</h1></header>
-      <div class="explorer-grid">${entries.filter(([,p]) => !p.earlier).map(card).join('')}</div>
-      <h2 class="ops-earlier">Earlier Work</h2><div class="explorer-grid">${entries.filter(([,p]) => p.earlier).map(card).join('')}</div></div>`;
-  }
   function detail(item) {
     const blocks = (item.sectionOrder || Object.keys(sections)).map(key => {
       const heading = item.sectionTitles?.[key] || sections[key] || key;
@@ -49,5 +35,5 @@ window.operationsViews = function (esc) {
     });
     return `<article class="explorer-detail"><header><h1>${esc(item.title)}</h1><p>${esc(item.subtitle)}</p>${item.credit ? '<p>' + esc(item.credit) + '</p>' : ''}</header>${blocks.join('')}</article>`;
   }
-  return {entries, catalog, detail};
+  return {detail};
 };

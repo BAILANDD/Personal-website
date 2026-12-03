@@ -40,7 +40,7 @@
       const vault = document.createElement('canvas');
       const glow = document.createElement('div');
       glow.className = 'portal-gate-glow';
-      const paintVault = window.createPortalTunnel?.(vault, {ascii: true});
+      const paintVault = window.createPortalTunnel?.(vault, {deepSpace: true});
       if (!paintVault) {
         location.assign(link.getAttribute('href'));
         return;

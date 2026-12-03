@@ -1,0 +1,17 @@
+@view-transition { navigation: auto; }
+
+::view-transition-group(design-project-cover) {
+  animation-duration: 340ms;
+  animation-timing-function: cubic-bezier(.22,.75,.25,1);
+}
+::view-transition-old(design-project-cover),
+::view-transition-new(design-project-cover) {
+  object-fit: contain;
+  mix-blend-mode: normal;
+  animation-duration: 340ms;
+}
+::view-transition-group(root) { animation-duration: 270ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+}

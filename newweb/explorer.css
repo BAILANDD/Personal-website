@@ -13,20 +13,6 @@
 .explorer-card{transition:translate .24s ease,box-shadow .24s ease}
 .explorer-card:hover{transform:none;box-shadow:3px 3px #b7a8ca}
 @media(hover:hover){.explorer-card:hover{translate:0 -4px;box-shadow:4px 7px #b7a8ca}}
-.explorer-share-layer{position:fixed;z-index:4;overflow:hidden;pointer-events:none}
-.explorer-shared-cover{position:absolute;display:block;object-fit:cover}
-.explorer .explorer-image-open{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
-.explorer-lightbox{position:fixed;inset:0;margin:auto;border:0;padding:0;background:none;color:#fff;overflow:visible;max-width:calc(100vw - 24px);max-height:calc(100svh - 24px)}
-.explorer-lightbox::backdrop{background:#141024d4;backdrop-filter:blur(10px)}
-.explorer-lightbox figure{margin:0;text-align:center}
-.explorer-lightbox img{display:block;width:min(82vw,1200px);height:78svh;object-fit:contain}
-.explorer-lightbox figcaption{margin-top:10px;font:13px 'Courier New',monospace}
-.explorer-lightbox button{position:absolute;z-index:1;display:grid;place-items:center;width:44px;height:44px;border:2px outset white;background:#eeeaf5;color:#292644;font:22px 'Courier New',monospace;cursor:pointer}
-.explorer-lightbox button:focus-visible{outline:3px solid #ad92dc;outline-offset:2px}
-.lightbox-close{top:0;right:0}
-.lightbox-prev,.lightbox-next{top:50%;translate:0 -50%}
-.lightbox-prev{left:0}.lightbox-next{right:0}
-
 .ops-featured { grid-column: 1 / -1; }
 .ops-cover { display: grid; place-items: center; aspect-ratio: 16 / 9; background: #e7e1f0; }
 .ops-cover img { width: 72px; height: 72px; object-fit: contain; aspect-ratio: auto; }
@@ -34,3 +20,8 @@
 .ops-earlier { margin: 48px 0 0; font-size: 18px; }
 .explorer-switch { border-top: 1px solid #d4cce1; margin-top: 6px; }
 @media(max-width:640px) { .ops-featured .ops-cover { aspect-ratio: 16 / 9; } }
+
+.explorer-title { cursor: grab; touch-action: none; user-select: none; }
+@media (min-width: 741px) and (min-height: 661px) {
+  .explorer { inset: 7svh 4vw auto auto; margin: 0; width: min(850px, 48vw); height: 82svh; }
+}

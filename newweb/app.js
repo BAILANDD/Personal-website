@@ -1,6 +1,12 @@
 const content=document.querySelector('#screen-content');
 const routes={Experiments:'experiments.html'};
 const utility=document.querySelector('#utility-window');
+document.body.append(utility);
+utility.style.position = 'fixed';
+let desktopWindowLayer = 30;
+window.raiseDesktopWindow = element => { element.style.zIndex = String(++desktopWindowLayer); };
+utility.addEventListener('pointerdown', () => window.raiseDesktopWindow(utility));
+utility.addEventListener('focusin', () => window.raiseDesktopWindow(utility));
 let utilityTrigger=null;
 const utilityContent={
   Resume:'<h2>个人简历</h2><p>下载我的个人简历 · PDF</p><a class="resume-download resume-download-ready" href="assets/cv/运营实习_张文龙.pdf" download="运营实习_张文龙.pdf">↓ 下载简历 PDF</a><p class="empty-hint">运营实习 · 张文龙</p>',
@@ -10,7 +16,7 @@ const utilityContent={
 };
 function closeUtility(){utility.hidden=true;utilityTrigger?.focus();}
 document.querySelector('#utility-close').onclick=closeUtility;
-document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!utility.hidden)closeUtility();});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&utility.contains(document.activeElement)&&!utility.hidden)closeUtility();});
 function show(page){
  if(page==='Design'||page==='Operations'){window.openExplorer(page);return;}
  if(routes[page]){location.href=routes[page];return;}
@@ -18,7 +24,7 @@ function show(page){
   utilityTrigger=document.activeElement;
   document.querySelector('#utility-title').textContent=page==='Resume'?'个人简历 / CV':page;
   document.querySelector('#utility-content').innerHTML=utilityContent[page];
-  utility.hidden=false;utility.style.zIndex=String(++topWindowLayer);
+  utility.hidden=false;window.raiseDesktopWindow(utility);
   document.querySelector('#utility-close').focus();return;
  }
  if(page!=='Home')return;
@@ -79,7 +85,10 @@ for (const windowElement of document.querySelectorAll('.music, .utility-window, 
     position.y += clamp(dy, area.top - bounds.top, area.bottom - bounds.bottom);
     windowElement.style.translate = `${position.x}px ${position.y}px`;
   }
-  function raise() { windowElement.style.zIndex = String(++topWindowLayer); }
+  function raise() {
+    if (windowElement === utility) window.raiseDesktopWindow(utility);
+    else windowElement.style.zIndex = String(++topWindowLayer);
+  }
   handle.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0 || event.target.closest('button, a')) return;
     event.preventDefault();

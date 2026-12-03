@@ -241,7 +241,12 @@
   inset: 0;
   z-index: 9999;
   overflow: hidden;
-  background: #131841;
+  background:
+    url('assets/portal-starfield.svg') center / cover no-repeat,
+    radial-gradient(ellipse 14% 13% at var(--portal-horizon-x, 50%) var(--portal-horizon-y, 50%), #e2fbff 0%, #83d8fd8c 34%, transparent 100%),
+    radial-gradient(ellipse at 9% 111%, #a5e87a66 0%, transparent 30%),
+    radial-gradient(ellipse at center, #15529b 0%, transparent 62%),
+    linear-gradient(155deg, #216bba 1%, #2189d3 56%, #68c9ee 100%);
 }
 .portal-travel canvas {
   width: 100%;
@@ -256,7 +261,7 @@
   border-radius: 50%;
   transform: translate(-50%, -50%);
   pointer-events: none;
-  box-shadow: 0 0 20px #9cedffb0, 0 0 45px #be87ff6e, inset 0 0 25px #8fd3fa80;
+  box-shadow: 0 0 18px #dcfbffd6, 0 0 44px #baf37d99, inset 0 0 25px #effff3aa;
 }
 
 .portal-travel::after {
@@ -264,7 +269,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: repeating-linear-gradient(0deg, #13082238 0 1px, transparent 1px 4px);
+  background: repeating-linear-gradient(0deg, #17416b19 0 1px, transparent 1px 4px);
 }
 
 .portal-gallery {

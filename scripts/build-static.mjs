@@ -1,4 +1,4 @@
-import { cp, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { cp, mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -46,13 +46,24 @@ const photographyVersion = createHash("sha256");
 for (const file of ["photography.html", "photography.css", "photography-globe.js", "work-ruler.js", "window-theme.css"]) {
   photographyVersion.update(await readFile(path.join(outputDir, file)));
 }
-const indexFile = path.join(outputDir, "index.html");
-const indexHtml = await readFile(indexFile, "utf8");
 const release = photographyVersion.digest("hex").slice(0, 12);
-const photographyFile = path.join(outputDir, "photography.html");
-const photographyHtml = await readFile(photographyFile, "utf8");
-const photographyDependencies = /((?:href|src)="(?:photography\.css|photography-globe\.js|work-ruler\.js|window-theme\.css))(?:\?[^"]*)?"/g;
-await writeFile(photographyFile, photographyHtml.replaceAll(photographyDependencies, `$1?release=${release}"`));
-await writeFile(indexFile, indexHtml.replaceAll(/href="photography\.html(?:\?release=[^"]*)?"/g, `href="photography.html?release=${release}"`));
+const versions = new Map();
+const dependencyPattern = /(\s(?:href|src)=")((?:[\w.-]+\/)*[\w.-]+\.(?:css|js))(?:\?[^"]*)?"/g;
+for (const name of await readdir(outputDir)) {
+  if (!name.endsWith(".html")) continue;
+  const file = path.join(outputDir, name);
+  let html = await readFile(file, "utf8");
+  for (const match of html.matchAll(dependencyPattern)) {
+    const dependency = match[2];
+    if (!versions.has(dependency)) {
+      const bytes = await readFile(path.join(outputDir, dependency));
+      versions.set(dependency, createHash("sha256").update(bytes).digest("hex").slice(0, 12));
+    }
+  }
+  html = html.replaceAll(dependencyPattern, (_, attribute, dependency) =>
+    `${attribute}${dependency}?release=${versions.get(dependency)}"`);
+  html = html.replaceAll(/href="photography\.html(?:\?release=[^"]*)?"/g, `href="photography.html?release=${release}"`);
+  await writeFile(file, html);
+}
 
 console.log(`Built static site: ${path.relative(root, sourceDir)} -> ${path.relative(root, outputDir)}`);
