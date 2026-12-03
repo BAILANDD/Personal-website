@@ -12,6 +12,15 @@ dialog{padding:clamp(10px,2vw,24px);width:min(1050px,95vw);max-height:94svh;bord
 body{background:linear-gradient(165deg,#1477e0 0%,#66c2fa 48%,#bcecff 100%);min-height:100svh}
 .pin,.places button,.close{box-shadow:2px 2px #285aa980}
 .desktop-return{position:absolute;z-index:7;top:clamp(12px,3vw,36px);left:clamp(12px,3vw,36px);padding:5px 9px;border:1px solid var(--line);background:#fff9eb;box-shadow:2px 2px #285aa980;text-decoration:none}
+.scan-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:12px}
+.scan-range{display:flex;flex:1 1 220px;align-items:center;gap:8px;white-space:nowrap}
+.scan-range input{flex:1;min-width:0;accent-color:#294372}
+.scan-modes{display:flex;flex-wrap:wrap;gap:5px}
+.scan-modes button{padding:4px 8px;border:1px solid var(--line);background:#fff9eb}
+.scan-modes button[aria-pressed="true"]{background:#294372;color:#fff}
+.scan-controls :focus-visible{outline:2px solid #294372;outline-offset:2px}
+.picture[data-mode="ascii"] .original,.picture:not([data-mode="split"]) .beam{visibility:hidden}
+.picture[data-mode="photo"] .original{mask-image:none}
 </style><link rel="stylesheet" href="cursors.css"></head>
 <body><a class="desktop-return" href="index.html#from-photography">← 返回桌面</a><main>
 <div class="stage" id="stage" tabindex="0" aria-label="ASCII 地球：拖动或用方向键旋转，滚轮、双指或加减键缩放"><canvas id="map" class="map"></canvas></div>
@@ -19,7 +28,16 @@ body{background:linear-gradient(165deg,#1477e0 0%,#66c2fa 48%,#bcecff 100%);min-
 <p id="status" class="sr-only" aria-live="polite"></p>
 </main>
 <dialog id="viewer"><div class="caption"><strong id="caption"></strong><button class="close" aria-label="关闭照片">关闭 ×</button></div>
-<div class="picture"><img id="ascii" alt="" aria-hidden="true"><img id="original" class="original" alt=""><i class="beam" aria-hidden="true"></i></div><a class="credit" id="credit">示例照片来源 ↗</a>
+<div class="picture" data-mode="split"><img id="ascii" alt="" aria-hidden="true"><img id="original" class="original" alt=""><i class="beam" aria-hidden="true"></i></div>
+<div class="scan-controls">
+  <label class="scan-range">扫描位置 <input id="scan" type="range" min="0" max="100" value="63"></label>
+  <div class="scan-modes" role="group" aria-label="影像显示模式">
+    <button type="button" data-scan-value="0" aria-pressed="false">字符</button>
+    <button type="button" data-scan-value="63" aria-pressed="true">混合</button>
+    <button type="button" data-scan-value="100" aria-pressed="false">原片</button>
+  </div>
+</div>
+<a class="credit" id="credit">示例照片来源 ↗</a>
 </dialog>
-<script src="photography-globe.js?v=ascii-orbit" defer></script>
+<script src="photography-globe.js?v=ascii-scan" defer></script>
 </body></html>

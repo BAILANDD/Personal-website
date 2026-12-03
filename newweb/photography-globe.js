@@ -1,6 +1,9 @@
 (() => {
  const $=s=>document.querySelector(s), stage=$('#stage'), map=$('#map');
  const m=map.getContext('2d'), reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const picture=$('.picture'), range=$('#scan');
+ const scanModes=Array.from(document.querySelectorAll('[data-scan-value]'));
+ const scanMode=value=>value===0?'ascii':value===100?'photo':'split';
  const locations=[
   {name:'奥林匹克国家森林',lat:48,lon:-124,photos:[['alpine','Alpine Mist','雾中的山峰与森林','uCcCAf6hGQU','1200/650']]},
   {name:'欧洲山地',lat:47,lon:11,photos:[['morzine','Morzine · 法国','山林间的雾气','lVDnLUACI18','760/490'],['morning','First Light · 波兰','晨霞与云海','a47qPRbHx7g','760/490']]}
@@ -61,13 +64,26 @@
  function open(p,trigger){
   $('#ascii').src='assets/photography/'+p[0]+'-ascii.svg';$('#original').src='assets/photography/'+p[0]+'.webp';$('#original').alt=p[2];
   $('#caption').textContent=p[1];$('#credit').href='https://unsplash.com/photos/'+p[3];
-  $('.picture').style.setProperty('--ratio',p[4]);scan(63);$('#viewer').showModal();
+  picture.style.setProperty('--ratio',p[4]);scan(63);$('#viewer').showModal();
   $('#viewer').addEventListener('close',()=>trigger.focus(),{once:true});
  }
- const scan=n=>$('.picture').style.setProperty('--scan',n+'%');
- function track(event){const b=event.currentTarget.getBoundingClientRect();scan(Math.max(0,Math.min(100,(event.clientX-b.left)/b.width*100)));}
- $('.picture').addEventListener('pointermove',track);$('.picture').addEventListener('pointerdown',track);
- $('.picture').addEventListener('pointerleave',()=>scan(63));$('.close').onclick=()=>$('#viewer').close();
+ function scan(value){
+  const percent=Math.round(value), mode=scanMode(percent);
+  picture.style.setProperty('--scan',percent+'%');
+  picture.dataset.mode=mode;
+  range.value=percent;
+  scanModes.forEach(button=>button.setAttribute('aria-pressed',
+   String(scanMode(Number(button.dataset.scanValue))===mode)));
+ }
+ function track(event){
+  const bounds=picture.getBoundingClientRect();
+  scan(Math.max(0,Math.min(100,(event.clientX-bounds.left)/bounds.width*100)));
+ }
+ picture.addEventListener('pointermove',track);
+ picture.addEventListener('pointerdown',track);
+ range.addEventListener('input',()=>scan(range.valueAsNumber));
+ scanModes.forEach(button=>button.addEventListener('click',()=>scan(Number(button.dataset.scanValue))));
+ $('.close').onclick=()=>$('#viewer').close();
  stage.addEventListener('pointerdown',e=>{
   if(e.target.closest('button')||e.button!==0)return;
   target=null;
