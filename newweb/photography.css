@@ -27,11 +27,12 @@ button { font: inherit; cursor: pointer; }
   padding: 23px var(--page-inset) 0;
 }
 .desktop-return {
-  color: var(--muted);
+  display: inline-block;
+  color: #000;
+  font: 600 16px/1.2 "Helvetica Neue", Helvetica, Arial, sans-serif;
   text-decoration: none;
-  font-size: 12px;
+  white-space: nowrap;
 }
-.desktop-return:hover { color: var(--ink); }
 .photo-header h1 {
   position: absolute;
   width: 1px;
@@ -244,7 +245,6 @@ button { font: inherit; cursor: pointer; }
   .work-ruler-links a[aria-current] { font-size: 17px; }
   .studio-wordmark span { font-size: clamp(44px, 15vw, 66px); }
   html:not(.photo-portal-preview) .photo-header { padding-inline-start: 8px; }
-  html:not(.photo-portal-preview) .desktop-return { display: inline-block; width: 40px; font-size: 9px; }
   .work-chapter { padding: 48px 46px 68px calc(var(--signature-width) + 15px); }
 }
 @media (prefers-reduced-motion: reduce) {
