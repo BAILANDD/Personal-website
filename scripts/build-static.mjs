@@ -1,5 +1,6 @@
-import { cp, mkdir, rm, stat } from "node:fs/promises";
+import { cp, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -39,5 +40,15 @@ await cp(sourceDir, outputDir, {
     });
   },
 });
+
+// A changed Photography bundle gets a fresh URL even for visitors with an older cached page.
+const photographyVersion = createHash("sha256");
+for (const file of ["photography.html", "photography.css", "photography-globe.js", "work-ruler.js", "window-theme.css"]) {
+  photographyVersion.update(await readFile(path.join(outputDir, file)));
+}
+const indexFile = path.join(outputDir, "index.html");
+const indexHtml = await readFile(indexFile, "utf8");
+const release = photographyVersion.digest("hex").slice(0, 12);
+await writeFile(indexFile, indexHtml.replaceAll(/href="photography\.html(?:\?release=[^"]*)?"/g, `href="photography.html?release=${release}"`));
 
 console.log(`Built static site: ${path.relative(root, sourceDir)} -> ${path.relative(root, outputDir)}`);
