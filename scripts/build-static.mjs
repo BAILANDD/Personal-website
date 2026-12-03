@@ -49,6 +49,10 @@ for (const file of ["photography.html", "photography.css", "photography-globe.js
 const indexFile = path.join(outputDir, "index.html");
 const indexHtml = await readFile(indexFile, "utf8");
 const release = photographyVersion.digest("hex").slice(0, 12);
+const photographyFile = path.join(outputDir, "photography.html");
+const photographyHtml = await readFile(photographyFile, "utf8");
+const photographyDependencies = /((?:href|src)="(?:photography\.css|photography-globe\.js|work-ruler\.js|window-theme\.css))(?:\?[^"]*)?"/g;
+await writeFile(photographyFile, photographyHtml.replaceAll(photographyDependencies, `$1?release=${release}"`));
 await writeFile(indexFile, indexHtml.replaceAll(/href="photography\.html(?:\?release=[^"]*)?"/g, `href="photography.html?release=${release}"`));
 
 console.log(`Built static site: ${path.relative(root, sourceDir)} -> ${path.relative(root, outputDir)}`);
