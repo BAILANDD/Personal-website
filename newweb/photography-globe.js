@@ -61,9 +61,8 @@
  }
  function resize(){
   const rect=stage.getBoundingClientRect(),d=Math.min(devicePixelRatio,2);w=rect.width;h=rect.height;const compact=matchMedia('(max-width: 720px)').matches;
-  const portal=document.documentElement.classList.contains('photo-portal-preview');
-  cx=w*(compact ? (portal ? .5 : .54) : .535);cy=h*.5;
-  baseRadius=Math.min(w*(compact ? (portal ? .39 : .36) : .31),h*(portal ? .63 : .47));
+  cx=w*(compact ? .54 : .535);cy=h*.5;
+  baseRadius=Math.min(w*(compact ? .36 : .31),h*.47);
   map.width=Math.round(w*d);map.height=Math.round(h*d);m.setTransform(d,0,0,d,0,0);
  }
  new ResizeObserver(resize).observe(stage);resize();
@@ -134,7 +133,7 @@
    orbitOffset=(orbitOffset+delta*scale*3)%(2*Math.PI);
    return;
   }
-  if(e.altKey || document.documentElement.classList.contains('photo-portal-preview')){
+  if(e.altKey){
    e.preventDefault();
    setZoom(zoom*Math.exp(-e.deltaY*scale));
   }
@@ -204,10 +203,5 @@
   }
   requestAnimationFrame(draw);
  }
- requestAnimationFrame(now=>{
-  draw(now);
-  if(window.parent !== window && new URLSearchParams(location.search).get('preview')==='portal'){
-   requestAnimationFrame(()=>window.parent.postMessage('photography-ready',location.protocol==='file:'?'*':location.origin));
-  }
- });
+ requestAnimationFrame(draw);
 })();

@@ -1,8 +1,6 @@
 const content=document.querySelector('#screen-content');
 const routes={Experiments:'experiments.html'};
 const utility=document.querySelector('#utility-window');
-document.body.append(utility);
-utility.style.position = 'fixed';
 let desktopWindowLayer = 30;
 window.raiseDesktopWindow = element => { element.style.zIndex = String(++desktopWindowLayer); };
 utility.addEventListener('pointerdown', () => window.raiseDesktopWindow(utility));

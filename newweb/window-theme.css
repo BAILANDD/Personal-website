@@ -25,7 +25,7 @@
 :is(.window, .explorer, .project-window, .index-window, #image-viewer, #viewer)
 :is(.titlebar, .explorer-title, .window-bar, .small-bar, .classic-dialog-title) {
   color: var(--window-light);
-  background: var(--window-blue);
+  background: var(--window-title-background, var(--window-blue));
   border-bottom: 1px solid var(--window-edge);
   box-shadow: inset 0 1px #ffffff47;
 }

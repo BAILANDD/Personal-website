@@ -39,9 +39,10 @@
   save();
   navigate(target,{...routes,[route.root]:target},source);
  }
- window.openExplorer=root=>{
+ window.openExplorer=(root,projectId)=>{
   const key=root.toLowerCase();
   const trigger=document.querySelector('.tile[data-page="'+root+'"]');
+  if(projectId){go('#'+key+'/'+encodeURIComponent(projectId));return;}
   go(routes[key]||'#'+key,trigger);
  };
  function close(root){

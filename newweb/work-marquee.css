@@ -1,0 +1,65 @@
+.work-marquee {
+  --marquee-ink: #30154e;
+  --marquee-paper: #fff8ec;
+  background: var(--marquee-paper);
+  color: var(--marquee-ink);
+  padding: 0 clamp(12px, 2vw, 30px) clamp(12px, 2vw, 30px);
+}
+.work-marquee[hidden] { display: none; }
+.work-marquee-row {
+  overflow: hidden;
+  border-top: 2px solid currentColor;
+}
+.work-marquee-row:first-child { border-top: 0; }
+.work-marquee-row:last-child { border-bottom: 2px solid currentColor; }
+.work-marquee-row:nth-child(3) { color: #7938b2; }
+.work-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: work-marquee-loop var(--marquee-duration, 36s) linear infinite;
+}
+.work-marquee-row:nth-child(even) .work-marquee-track { animation-direction: reverse; }
+.work-marquee-row:hover .work-marquee-track,
+.paused .work-marquee-track { animation-play-state: paused; }
+.work-marquee-group {
+  display: flex;
+  flex: none;
+  min-width: 100vw;
+  justify-content: space-around;
+}
+.work-marquee-item {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: .25em;
+  padding: .095em .26em;
+  color: inherit;
+  font: 400 clamp(40px, 6.6vw, 116px)/1.02 Arial, 'PingFang SC', sans-serif;
+  letter-spacing: -.055em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.work-marquee-item:hover { background: #dfff59; color: var(--marquee-ink); }
+.work-marquee-item:focus-visible {
+  outline: 2px solid #7037ea;
+  outline-offset: -3px;
+}
+.work-marquee-item img {
+  display: block;
+  width: 1.42em;
+  height: .87em;
+  object-fit: contain;
+}
+.work-marquee-item span[aria-hidden] { font-size: .83em; }
+@keyframes work-marquee-loop { to { transform: translateX(-50%); } }
+
+.work-marquee-row:focus-within { overflow-x: auto; }
+.work-marquee-row:has(:focus-visible) .work-marquee-track { animation: none; }
+.work-marquee-row:has(:focus-visible) [data-copy] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .work-marquee-row { overflow-x: auto; }
+  .work-marquee-track { animation: none; }
+  .work-marquee [data-copy] { display: none; }
+}

@@ -21,7 +21,7 @@
     setTimeout(() => document.documentElement.classList.remove('booting', 'revealing'), 10000);
   }
 </script>
-<link rel="stylesheet" href="boot.css"><link rel="stylesheet" href="style.css?v=aero-sky"><link rel="stylesheet" href="explorer.css"><link rel="stylesheet" href="design-workspace.css"><link rel="stylesheet" href="design-transition.css"><link rel="stylesheet" href="cursors.css"><link rel="stylesheet" href="window-theme.css"></head>
+<link rel="stylesheet" href="boot.css"><link rel="stylesheet" href="style.css?v=aero-sky"><link rel="stylesheet" href="explorer.css"><link rel="stylesheet" href="design-workspace.css?v=flat-list"><link rel="stylesheet" href="design-transition.css"><link rel="stylesheet" href="cursors.css"><link rel="stylesheet" href="window-theme.css"><link rel="stylesheet" href="work-marquee.css"><link rel="stylesheet" href="work-collage.css"></head>
 <body>
 <div class="crt-boot" role="status" aria-label="Dialing Progress，正在加载主页">
   <div class="dialing-window">
@@ -42,8 +42,8 @@
 <rect x="27" y="20" width="125" height="125" fill="url(#portal-depth)"/>
 <rect x="27" y="20" width="125" height="125" fill="url(#portal-scan)"/>
 <g fill="#fffbd1"><use class="portal-spark" href="#portal-spark" x="59" y="61"/><use class="portal-spark" href="#portal-spark" x="126" y="85"/><use class="portal-spark" href="#portal-spark" x="72" y="113"/><use href="#portal-spark" x="106" y="122"/></g>
-</g><a href="photography.html?release=a4cd98e" aria-label="Enter Photography"><title>Enter Photography</title><path d="M 1 139 L 1 76 C 1 33 34 1 85 1 C 135 1 175 33 176 76 L 176 139 Z"/></a></svg><span class="arch-tooltip">Enter Photography ↗</span></div>
-<a class="photography-fallback" href="photography.html?release=a4cd98e" hidden>Photography ↗</a>
+</g><a href="photography.html?release=single-globe" aria-label="Enter Photography"><title>Enter Photography</title><path d="M 1 139 L 1 76 C 1 33 34 1 85 1 C 135 1 175 33 176 76 L 176 139 Z"/></a></svg><span class="arch-tooltip">Enter Photography ↗</span></div>
+<a class="photography-fallback" href="photography.html?release=single-globe" hidden>Photography ↗</a>
 <nav class="shortcuts" aria-label="主导航">
 <button data-page="Resume" aria-label="个人简历"><img src="assets/home.webp" alt=""><img class="label" src="assets/cv.webp" alt="CV"></button>
 <button data-page="Files" aria-label="Files"><img src="assets/work.webp" alt=""><img class="label" src="assets/file按键.webp" alt="Files"></button>
@@ -58,7 +58,9 @@
 
 <div class="mobile-note">WELCOME TO MY LITTLE CORNER OF THE INTERNET</div>
 
+<div class="desktop-windows">
 <section class="window utility-window" id="utility-window" role="dialog" aria-labelledby="utility-title" hidden><div class="titlebar"><b id="utility-title">About</b><button id="utility-close" aria-label="关闭窗口">×</button></div><div id="utility-content"></div></section>
+</div>
 <div class="desktop-flowers" aria-hidden="true">
   <img class="daisy daisy-near-left" src="assets/daisy-near-left.svg" alt="">
   <img class="daisy daisy-left" src="assets/daisy-left.svg" alt="">
@@ -66,14 +68,37 @@
   <img class="daisy daisy-near-right" src="assets/daisy-near-right.svg" alt="">
 </div>
 </main>
+<section class="work-marquee" aria-label="设计作品" hidden>
+  <div class="work-marquee-rows"></div>
+</section>
+<section class="work-collage" aria-label="作品拼贴">
+  <div class="work-collage-board">
+    <svg class="work-collage-sketch work-collage-star" data-collage-group="red" viewBox="0 0 128 115" aria-hidden="true"><path d="M63 8 76 42 113 38 86 64 95 102 62 82 28 100 37 65 12 44 49 42Z M51 55l2 5m19-6 2 5m-20 9q10 10 19-1"/><path d="m16 20-7-5m15-5-3-8m84 82 9 5m-13 4 4 10" stroke-width="2"/></svg>
+    <svg class="work-collage-sketch work-collage-orbit" data-collage-group="black" viewBox="0 0 115 98" aria-hidden="true"><path d="M24 54c-5-21 13-34 32-34 23 0 39 15 35 36-4 18-17 26-38 25-17 1-26-10-29-27Z M42 75c-14-18-7-46 9-55m19 56c12-22 5-44-6-55M28 38q27 10 58-1M26 59q30 8 61-1"/><path d="M25 51C1 60 2 77 22 75c26-4 64-22 87-40 11-11-2-14-26-9"/></svg>
+    <svg class="work-collage-sketch work-collage-camera" data-collage-group="red" viewBox="0 0 150 103" aria-hidden="true"><path d="m10 29 26-2 9-12 30 1 11 11 49-1 2 56-122 4Z M13 44l120-2M101 34h14"/><path d="M91 57c2 28-37 32-40 6-3-26 39-33 40-6Z M80 59c0 14-20 18-21 3-2-11 19-17 21-3Z m39 23 8 12 12-3"/></svg>
+    <svg class="work-collage-sketch work-collage-arch" data-collage-group="black" viewBox="0 0 120 129" aria-hidden="true"><path d="M22 112 22 54q0-35 39-39 38 3 40 39l1 57-17 1-1-58q-4-22-24-22-23 1-22 24l1 55Z M22 77l16-1m-16 17h16m62-17H85m17 19H85M25 42l15 8m-4-23 13 11m22-21-5 16m25-7L78 42 M55 49q38 38-1 54m20-13-18 14-7-18"/></svg>
+    <svg class="work-collage-sketch work-collage-spark" data-collage-group="red" viewBox="0 0 95 95" aria-hidden="true"><path d="M47 5q-2 38 40 42-38 1-40 39-4-37-40-39Q44 44 47 5Z M72 16l9-9m-65 9L9 8m8 64-9 8" /></svg>
+  </div>
+</section>
+<div class="oc-finale">
+  <div class="oc-finale-track">
+    <div class="oc-finale-traveler">
+      <div class="oc-finale-pose">
+        <img src="assets/collage/oc-reference.png" alt="手绘原创角色" width="1266" height="506" loading="lazy" decoding="async">
+      </div>
+    </div>
+  </div>
+</div>
 <script src="scene-geometry.js"></script>
 <script src="app.js?v=desktop-layout"></script>
 <script src="boot.js"></script>
 <script src="portal-tunnel.js?v=aero-sky" defer></script>
-<script src="portal-transition.js?v=aero-sky" defer></script>
+<script src="portal-transition.js?v=single-globe" defer></script>
 <script src="projects.js"></script>
 <script src="operations.js"></script>
 <script src="design-transition.js"></script>
-<script src="design-workspace.js"></script>
+<script src="design-workspace.js?v=flat-list"></script>
 <script src="explorer.js"></script>
+<script src="work-marquee.js" defer></script>
+<script src="work-collage.js" defer></script>
 </body></html>

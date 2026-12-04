@@ -1,0 +1,116 @@
+.work-collage {
+  padding: clamp(30px, 5vw, 88px) clamp(18px, 4vw, 68px) clamp(42px, 6vw, 94px);
+  background: #fff;
+  color: #181716;
+  font: 400 clamp(13px, 1.2vw, 19px)/1.18 Arial, 'PingFang SC', sans-serif;
+}
+.work-collage-board {
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  grid-template-rows: repeat(18, clamp(36px, 4.15vw, 68px));
+  max-width: 1600px;
+  margin: auto;
+}
+.work-collage-card {
+  display: block;
+  align-self: start;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+.work-collage-card span, .work-collage-card em { display: block; }
+.work-collage-card img { display: block; width: 100%; height: auto; margin-top: 7px; }
+.work-collage-card:hover span { color: #bf211e; }
+.work-collage-card:hover img { outline: 1px solid #bf211e; }
+.work-collage-card:focus-visible { outline: 2px solid #bf211e; outline-offset: 5px; }
+.work-collage-card img { max-height: clamp(160px, 24vw, 360px); object-fit: contain; object-position: left top; }
+.work-collage-card[data-character="crisp"] { grid-area: 3 / 5 / 10 / 10; }
+.work-collage-card[data-character="mello"] { grid-area: 1 / 14 / 9 / 20; }
+.work-collage-card[data-character="scovi"] { grid-area: 10 / 10 / 18 / 15; }
+.work-collage-card[data-character="zingo"] { grid-area: 9 / 19 / 17 / 25; }
+.work-collage-sketch {
+  display: block;
+  align-self: center;
+  justify-self: center;
+  width: 84%;
+  max-height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.work-collage-star { grid-area: 3 / 1 / 8 / 4; color: #d82420; transform: rotate(-8deg); }
+.work-collage-orbit { grid-area: 1 / 10 / 5 / 13; transform: rotate(8deg); }
+.work-collage-camera { grid-area: 1 / 20 / 5 / 25; color: #d82420; transform: rotate(8deg); width: 69%; }
+.work-collage-arch { grid-area: 10 / 2 / 15 / 7; transform: rotate(-6deg); }
+.work-collage-spark { grid-area: 16 / 3 / 19 / 6; color: #d82420; width: 56%; }
+@media (hover: hover) {
+  .work-collage-board:has(> [data-collage-group="red"]:hover) > [data-collage-group]:not([data-collage-group="red"]),
+  .work-collage-board:has(> [data-collage-group="black"]:hover) > [data-collage-group]:not([data-collage-group="black"]),
+  .work-collage-board:has(> [data-collage-group="image"]:hover) > [data-collage-group]:not([data-collage-group="image"]) {
+    filter: blur(4px);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .work-collage-board > [data-collage-group] { transition: filter 180ms ease; }
+}
+
+.oc-finale {
+  padding: 0 clamp(18px, 7vw, 112px) clamp(28px, 5vw, 80px);
+  background: #fff;
+}
+.oc-finale-track {
+  container-type: inline-size;
+  display: grid;
+  align-items: end;
+  min-height: clamp(152px, 19vw, 280px);
+  max-width: 1600px;
+  margin-inline: auto;
+}
+.oc-finale-traveler { width: clamp(64px, 9vw, 132px); }
+.oc-finale-pose {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 300 / 480;
+  transform-origin: center bottom;
+}
+.oc-finale-pose img {
+  position: absolute;
+  display: block;
+  top: 0;
+  left: -109%;
+  width: 422%;
+  max-width: none;
+  height: auto;
+  transform: scaleX(-1);
+  transform-origin: 37.68% center;
+  filter: contrast(1.12);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .oc-finale.is-playing .oc-finale-traveler { animation: oc-traverse 3.2s linear both; }
+  .oc-finale.is-playing .oc-finale-pose { animation: oc-hop .8s 4 both; }
+}
+@keyframes oc-traverse {
+  to { transform: translateX(calc(100cqw - 100%)); }
+}
+@keyframes oc-hop {
+  0%, 100% { transform: none; }
+  12% { transform: scale(1.08, .9); animation-timing-function: ease-out; }
+  48% { transform: translateY(clamp(-76px, -5.5vw, -32px)) rotate(9deg) scale(.96, 1.04); animation-timing-function: ease-in; }
+  86% { transform: scale(1.06, .92); animation-timing-function: ease-out; }
+}
+
+@media (max-width: 720px) {
+  .work-collage-board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: none;
+    gap: 24px 19px;
+    align-items: start;
+  }
+  .work-collage-board > * { grid-area: auto !important; }
+  .work-collage-board .work-collage-card:nth-of-type(even) { margin-top: 24px; }
+  .work-collage-sketch { width: min(70%, 135px); }
+}

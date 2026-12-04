@@ -33,16 +33,6 @@ if (!project) {
     button.setAttribute('aria-label',`放大查看：${image.alt}`);
     image.replaceWith(button);button.append(image);
   });
-  document.querySelector('#contents').innerHTML = project.sections.map((section,i) => `<a href="#section-${i}"><span>${String(i+1).padStart(2,'0')}</span>${escape(section.title)}</a>`).join('');
-  const observer = new IntersectionObserver(entries => {
-    const visible = entries.filter(entry => entry.isIntersecting).sort((a,b) => a.boundingClientRect.top-b.boundingClientRect.top)[0];
-    if (!visible) return;
-    document.querySelectorAll('#contents a').forEach(a => {
-      if (a.hash === '#' + visible.target.id) a.setAttribute('aria-current','location');
-      else a.removeAttribute('aria-current');
-    });
-  }, { rootMargin: '-5% 0px -55% 0px' });
-  document.querySelectorAll('.detail-section').forEach(section => observer.observe(section));
 }
 const viewer = document.querySelector('#image-viewer');
 article.addEventListener('click', event => {
@@ -55,3 +45,12 @@ article.addEventListener('click', event => {
   viewer.showModal();
 });
 viewer.addEventListener('click', event => { if (event.target === viewer) viewer.close(); });
+
+if (document.documentElement.classList.contains('project-embedded')) {
+  const targetOrigin = location.protocol === 'file:' ? '*' : location.origin;
+  window.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || event.defaultPrevented || viewer.open) return;
+    event.preventDefault();
+    window.parent.postMessage('portfolio:close-project', targetOrigin);
+  });
+}
