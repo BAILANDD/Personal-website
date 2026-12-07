@@ -57,8 +57,25 @@ function alignScreen() {
     `matrix3d(${perspective},${slope},0,${horizontal},0,1,0,0,0,0,1,0,0,0,0,1)`);
 
 }
-new ResizeObserver(alignScreen).observe(desktop);
+
+let edgeBlurFrame = 0;
+function updatePageEdgeBlur() {
+  edgeBlurFrame = 0;
+  const scrollFraction = window.scrollY / desktop.offsetHeight;
+  const progress = Math.max(0, Math.min(1, 2 * scrollFraction - 1));
+  const eased = progress * progress * (3 - 2 * progress);
+  document.body.style.setProperty('--page-edge-blur', 10 * eased + 'px');
+}
+window.addEventListener('scroll', () => {
+  if (!edgeBlurFrame) edgeBlurFrame = requestAnimationFrame(updatePageEdgeBlur);
+}, {passive: true});
+window.addEventListener('pageshow', updatePageEdgeBlur);
+new ResizeObserver(() => {
+  alignScreen();
+  updatePageEdgeBlur();
+}).observe(desktop);
 alignScreen();
+updatePageEdgeBlur();
 document.documentElement.classList.remove('desktop-aligning');
 
 // Drag windows by their title bars and the star directly.

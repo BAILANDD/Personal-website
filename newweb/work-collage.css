@@ -59,7 +59,6 @@
 
 .oc-finale {
   overflow-x: clip;
-  padding-bottom: clamp(28px, 5vw, 80px);
   background: #fff;
 }
 .oc-finale-track {

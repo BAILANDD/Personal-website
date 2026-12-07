@@ -100,6 +100,21 @@
 .desktop {
   background: linear-gradient(#0f4ca4, #217cc9 45%, #36a4e3);
 }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.booting, .revealing, .portal-in-transit) body::after {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 10;
+    height: clamp(176px, 32svh, 352px);
+    pointer-events: none;
+    -webkit-backdrop-filter: blur(var(--page-edge-blur, 0px));
+    backdrop-filter: blur(var(--page-edge-blur, 0px));
+    transition: backdrop-filter 140ms ease-out;
+    -webkit-mask-image: linear-gradient(#000 15%, transparent);
+    mask-image: linear-gradient(#000 15%, transparent);
+  }
+}
 .desktop-clouds {
   position: absolute;
   top: var(--scene-top, 0px);
