@@ -8,21 +8,8 @@
   {name:'奥林匹克国家森林',lat:48,lon:-124,photos:[['alpine','Alpine Mist','雾中的山峰与森林','uCcCAf6hGQU','1200/650']]},
   {name:'欧洲山地',lat:47,lon:11,photos:[['morzine','Morzine · 法国','山林间的雾气','lVDnLUACI18','760/490'],['morning','First Light · 波兰','晨霞与云海','a47qPRbHx7g','760/490']]}
  ];
- // Simplified outlines for the globe's small character grid (longitude, latitude).
- const outlines=[
- [[-168,65],[-140,70],[-125,72],[-96,78],[-75,68],[-58,52],[-77,44],[-81,26],[-96,18],[-83,8],[-105,21],[-125,48],[-145,59],[-165,56]],
- [[-82,12],[-63,12],[-50,2],[-35,-6],[-45,-24],[-58,-40],[-68,-55],[-75,-41],[-72,-20],[-81,-4]],
- [[-56,60],[-48,60],[-22,72],[-28,82],[-54,83],[-68,74]],
- [[-11,36],[-9,44],[-2,50],[-11,58],[8,58],[18,70],[38,70],[58,75],[96,76],[129,73],[160,67],[178,61],[154,51],[145,43],[129,34],[121,22],[108,8],[101,5],[97,19],[82,8],[72,25],[57,26],[48,13],[43,26],[31,34],[20,40],[6,44]],
- [[-17,29],[-6,36],[14,36],[31,32],[42,14],[50,11],[41,0],[38,-16],[27,-34],[18,-35],[11,-22],[12,-7],[-2,3],[-11,4],[-18,15]],
- [[112,-22],[122,-15],[133,-12],[143,-13],[154,-26],[150,-38],[136,-36],[122,-33],[113,-34]],
- [[97,4],[109,1],[121,-4],[135,-6],[151,-9],[148,-3],[128,2],[118,8],[110,7]],
- [[46,-13],[50,-16],[48,-26],[43,-24]],[[168,-34],[179,-38],[170,-46],[165,-47]]
- ];
- const pointIn=(x,y,p)=>{let hit=false;for(let i=0,j=p.length-1;i<p.length;j=i++){
-  const [ax,ay]=p[i],[bx,by]=p[j];if((ay>y)!==(by>y)&&x<(bx-ax)*(y-ay)/(by-ay)+ax)hit=!hit;
- }return hit;};
- const land=Array.from({length:181},(_,lat)=>Uint8Array.from({length:361},(_,lon)=>+outlines.some(p=>pointIn(lon-180,lat-90,p))));
+ const {land,prints}=window.photoOrbit;
+ const arrival=location.hash==='#portal';
  const rad=Math.PI/180;
  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
@@ -32,7 +19,8 @@
   const turn=v=>{const t=cross(axis,v),d=dot(axis,v)*(1-c);return v.map((n,i)=>n*c+t[i]*s+axis[i]*d);};
   basis=basis.map(turn);
  }
- rotate(1,0,0,.24);rotate(0,1,0,.65);
+ if(arrival){rotate(0,1,0,-.22);rotate(1,0,0,.82);}
+ else {rotate(1,0,0,.24);rotate(0,1,0,.65);}
  const toView=v=>basis[0].map((_,i)=>basis[0][i]*v[0]+basis[1][i]*v[1]+basis[2][i]*v[2]);
  const locationVector=({lat,lon})=>[Math.cos(lat*rad)*Math.sin(lon*rad),Math.sin(lat*rad),Math.cos(lat*rad)*Math.cos(lon*rad)];
  const pointers=new Map();
@@ -41,7 +29,7 @@
  let active=-1,since=0,target=null,films=[],w,h,cx,cy,baseRadius,zoom=1;
  function orbitSize(){
   const radius=baseRadius*zoom;
-  return {a:Math.min(w*.41,radius*1.84),b:radius*.48};
+  return {a:Math.min(w*.365,radius*1.462),b:radius*.673};
  }
  function isOnOrbit(clientX,clientY){
   const bounds=stage.getBoundingClientRect();
@@ -67,21 +55,31 @@
  }
  new ResizeObserver(resize).observe(stage);resize();
  function select(i){
-  active=i; since=performance.now();target=locationVector(locations[i]);
+  if(arrival && active===i)i=locations.length;
+  const overview=i===locations.length;
+  const photos=overview?prints.map(([key])=>locations.flatMap(l=>l.photos).find(photo=>photo[0]===key)):locations[i].photos;
+  active=i; since=performance.now();target=overview?null:locationVector(locations[i]);
   orbitOffset=orbitTime=0;
   films.forEach(f=>f.remove());
-  films=locations[i].photos.map(p=>{
+  films=photos.map((p,n)=>{
    const b=document.createElement('button');b.className='film';b.hidden=true;
    const im=document.createElement('img');im.src='assets/photography/'+p[0]+'.webp';im.alt='';im.draggable=false;
    b.setAttribute('aria-label', '查看照片：'+p[1]);
    b.title='滚轮旋转照片环带，点击查看';
+   if(overview){
+    const [,fraction,x,y,slot]=prints[n];
+    b.dataset.slot=slot;
+    im.style.transformOrigin=(100*x)+'% '+(100*y)+'%';
+    im.style.transform='scale('+1/fraction+')';
+   }
    b.append(im);
    b.onclick=()=>open(p,b);
    stage.append(b);return b;
   });
   pins.forEach((pin,index)=>pin.setAttribute('aria-pressed',String(index===i)));
-  $('#status').textContent=locations[i].name+' / '+films.length+' 张影像 · 在环带上滚动旋转，点击照片查看';
+  $('#status').textContent=(overview?'全部照片':locations[i].name)+' / '+films.length+' 张影像 · 在环带上滚动旋转，点击照片查看';
  }
+ if(arrival)select(locations.length);
  function open(p,trigger){
   $('#ascii').src='assets/photography/'+p[0]+'-ascii.svg';$('#original').src='assets/photography/'+p[0]+'.webp';$('#original').alt=p[2];
   $('#caption').textContent=p[1];$('#credit').href='https://unsplash.com/photos/'+p[3];
@@ -166,6 +164,12 @@
   }else if(!pointers.size&&!reduced.matches&&!$('#viewer').open)rotate(...basis[1],-dt*.00015);
   const r=baseRadius*zoom;
   m.clearRect(0,0,w,h);
+  function orbitLine(start){
+   const {a,b}=orbitSize();
+   m.beginPath();m.ellipse(cx,cy,a,b,orbitRoll,start,start+Math.PI);
+   m.strokeStyle='#9078bfba';m.lineWidth=1.5;m.stroke();
+  }
+  if(active>=0)orbitLine(Math.PI);
   m.fillStyle='#175bad';m.beginPath();m.arc(cx,cy,r,0,Math.PI*2);m.fill();
   const cell=Math.max(4,Math.round(r/40));
   m.font=cell*1.34+'px monospace';m.textAlign='center';m.textBaseline='middle';
@@ -190,15 +194,22 @@
   if(active>=0){
    const {a,b}=orbitSize();
    const project=t=>{const x=a*Math.cos(t),y=b*Math.sin(t);return [cx+x*Math.cos(orbitRoll)-y*Math.sin(orbitRoll),cy+x*Math.sin(orbitRoll)+y*Math.cos(orbitRoll)];};
-   m.beginPath();m.ellipse(cx,cy,a,b,orbitRoll,0,2*Math.PI);
-   m.strokeStyle='#7761ab65';m.stroke();
+   orbitLine(0);
    const time=Math.max(0,(now-since)/1000);
-   if(!reduced.matches&&!$('#viewer').open)orbitTime+=dt/1000;
+   if(!reduced.matches&&!$('#viewer').open&&window.portalClock==null)orbitTime+=dt/1000;
    films.forEach((f,i)=>{
-    const t=orbitOffset+(reduced.matches?.43+i*1.64:Math.PI*1.45+i*1.57+2.7*(1-Math.exp(-orbitTime*1.1))+.19*orbitTime);
-    const z=Math.sin(t),[x,y]=project(t),s=.72+z*.23;
+    const overview=active===locations.length;
+    const clock=window.portalClock??(4.36+orbitTime);
+    const t=overview?orbitOffset+Number(f.dataset.slot)*Math.PI/4+1.22+.28*(clock-3.6):orbitOffset+(reduced.matches?.43+i*1.64:Math.PI*1.45+i*1.57+2.7*(1-Math.exp(-orbitTime*1.1))+.19*orbitTime);
+    const z=Math.sin(t),[x,y]=project(t),s=overview?(145+36*z)/193:.72+z*.23;
     f.hidden=false;f.style.left=x+'px';f.style.top=y+'px';f.style.zIndex=z>=0?4:1;
-    f.style.transform='scale('+s+') rotate('+(-9+z*5)+'deg)';f.style.opacity=reduced.matches?1:Math.min(1,time*2.2);
+    if(overview){
+     f.style.width=Math.min(193*r/318,w*.17)+'px';
+     const covered=z<0 && Math.hypot(x-cx,y-cy)<r;
+     f.style.pointerEvents=covered?'none':'';
+     f.tabIndex=covered?-1:0;
+    }
+    f.style.transform='scale('+s+') rotate('+(overview?-6+5*Math.sin(t+.4):-9+z*5)+'deg)';f.style.opacity=reduced.matches?1:Math.min(1,time*2.2);
    });
   }
   requestAnimationFrame(draw);

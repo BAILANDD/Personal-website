@@ -11,7 +11,7 @@ test('desktop explorer keeps Design and Operations open independently and preser
  const workspaces={};
  const window={createProjectWorkspace(options){
   const workspace={open:false,route:null,raises:0,options,save(){},raise(){this.raises++;},
-   render(route){this.open=true;this.route=route;},hide(){this.open=false;}};
+   render(route,view){this.open=true;this.route=route;this.view=view;},hide(){this.open=false;}};
   workspaces[options.root]=workspace;
   return workspace;
  },addEventListener(n,f){handlers[n]=f;}};
@@ -39,4 +39,21 @@ test('desktop explorer keeps Design and Operations open independently and preser
  assert.equal(location.hash,'#design/tastoid?category=branding');assert.equal(operations.open,false);assert.equal(design.open,true);
  history.back();assert.equal(operations.open,true);assert.equal(design.open,true);
  window.openExplorer('Design');assert.equal(operations.open,true);assert.equal(design.route.id,'tastoid');
+ // A gallery launch must also switch presentation when the same project is already open.
+ design.options.go('#design/tastoid');
+ assert.equal(design.view.fromGallery,false);
+ let focused=false;
+ const card={dataset:{project:'tastoid'},isConnected:true,focus(options){focused=options.preventScroll;}};
+ window.openExplorer('Design','tastoid',card);
+ assert.equal(design.view.trigger,card);
+ assert.equal(design.view.fromGallery,true);
+ design.options.go('#design/laststop');
+ assert.equal(design.view.fromGallery,true);
+ design.options.close(card);
+ assert.equal(focused,true);
+ assert.equal(operations.open,true);
+ history.back();
+ assert.equal(design.view.fromGallery,true);
+ history.back();history.back();
+ assert.equal(design.view.fromGallery,false);
 });

@@ -43,7 +43,7 @@ await cp(sourceDir, outputDir, {
 
 // A changed Photography bundle gets a fresh URL even for visitors with an older cached page.
 const photographyVersion = createHash("sha256");
-for (const file of ["photography.html", "photography.css", "photography-globe.js", "work-ruler.js", "window-theme.css"]) {
+for (const file of ["photography.html", "photography.css", "photography-globe.js", "photo-orbit.js", "portal-transition.js", "work-ruler.js", "window-theme.css"]) {
   photographyVersion.update(await readFile(path.join(outputDir, file)));
 }
 const release = photographyVersion.digest("hex").slice(0, 12);

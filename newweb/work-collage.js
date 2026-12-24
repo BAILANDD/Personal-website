@@ -39,8 +39,7 @@
     if (!item || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     if (item.dataset.project && window.openExplorer) {
       event.preventDefault();
-      window.scrollTo({top: 0, behavior: 'instant'});
-      window.openExplorer('Design', item.dataset.project);
+      window.openExplorer('Design', item.dataset.project, item);
     }
   });
 })();

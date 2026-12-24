@@ -254,3 +254,5 @@ button { font: inherit; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   .work-ruler-links a { transition: none; }
 }
+.film[data-slot]{overflow:hidden;box-shadow:0 3px 8px #10153940;border:3px solid #fff8e5}
+.portal-in-transit .pin{visibility:hidden}

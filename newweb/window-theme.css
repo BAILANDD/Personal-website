@@ -1,16 +1,22 @@
+/* One palette for desktop, gallery and standalone windows. */
 :root {
-  --window-ink: #171717;
-  --window-blue: #030894;
-  --window-light: #fff;
-  --window-shadow: #808080;
-  --window-edge: #424242;
-  --window-chrome: #c0c0c0;
-  --window-surface: #cecbcb;
-  --window-field: #f1f1f2;
-  --window-hover: #e1dfdf;
-  --window-frame-border: var(--window-light) var(--window-shadow) var(--window-edge) var(--window-light);
-  --window-frame-shadow: 0 0 0 1px var(--window-shadow), 3px 4px var(--window-edge), 7px 9px 17px #0003;
-  --window-button-border: var(--window-light) var(--window-edge) var(--window-edge) var(--window-light);
+  --window-title-background: linear-gradient(#7942f0, #6327da);
+  --window-blue: #7037ea;
+  --window-ink: #30154e;
+  --window-surface: #fff8ec;
+  --window-edge: #30154e;
+  --window-shadow: #8d68b3;
+  --window-light: #fffdfa;
+  --window-chrome: #e9d8ff;
+  --window-field: #fffaf2;
+  --window-hover: #f0e3ff;
+  --window-frame-border: #fffdfa #a984d9 #30154e #fffdfa;
+  --window-frame-shadow: inset 0 0 0 1px #d9c2ff, 0 0 0 1px #30154e, 3px 5px #30154e, 7px 10px 20px #30154e40;
+  --window-button-border: #fffdfa #8d68b3 #30154e #fffdfa;
+  --window-accent: #ffeb70;
+  --window-accent-hover: #fff4a3;
+  --window-accent-border: #e6c94a;
+  --window-muted: #645371;
 }
 
 :is(.window, .explorer, .project-window, .index-window, #image-viewer, #viewer) {
@@ -25,7 +31,7 @@
 :is(.window, .explorer, .project-window, .index-window, #image-viewer, #viewer)
 :is(.titlebar, .explorer-title, .window-bar, .small-bar, .classic-dialog-title) {
   color: var(--window-light);
-  background: var(--window-title-background, var(--window-blue));
+  background: var(--window-title-background);
   border-bottom: 1px solid var(--window-edge);
   box-shadow: inset 0 1px #ffffff47;
 }
@@ -42,18 +48,37 @@
 :is(.explorer-path button, .explorer-menu a):hover { background: var(--window-hover); }
 .explorer-scroll { scrollbar-color: var(--window-shadow) var(--window-hover); }
 .window .contact-list li { border-color: var(--window-shadow); }
+#utility-content { scrollbar-color: var(--window-shadow) var(--window-hover); }
+#utility-content :is(h2, .contact-name) { color: var(--window-ink); }
+#utility-content .contact-pending { color: var(--window-muted); }
 .window .contact-list a { color: var(--window-blue); }
-.window .resume-download-ready:hover { background: var(--window-hover); }
+.window .contact-list a:is(:hover, :focus-visible) {
+  color: var(--window-ink);
+  background: var(--window-accent);
+}
 
 :is(.window .titlebar button, .window .titlebar span, #motion, .resume-download, .explorer-close,
     .explorer-toolbar > button, .window-bar > a, .back-home, .experiment-links a,
     .classic-dialog-title button, #viewer .scan-modes button) {
   color: var(--window-ink);
-  background: var(--window-chrome);
+  background: var(--control-fill, var(--window-chrome));
   border: 2px solid;
   border-color: var(--window-button-border);
   border-radius: 2px;
   box-shadow: inset -1px -1px var(--window-shadow);
+}
+
+.window .resume-download-ready, .music #motion, .experiment-links a {
+  --control-fill: var(--window-accent);
+}
+.window .resume-download-ready:hover, .music #motion:hover, .experiment-links a:hover {
+  --control-fill: var(--window-accent-hover);
+}
+:is(.window .titlebar button, .window-bar > a, .classic-dialog-title button,
+    .design-title button, .folder-tabs a:not([aria-current])):hover {
+  --control-fill: var(--window-accent);
+  color: var(--window-ink);
+  background: var(--window-accent);
 }
 
 :is(.window .titlebar button, #motion, .resume-download-ready, .explorer-close,
@@ -75,9 +100,9 @@
   color: var(--window-ink);
 }
 :is(.folder-tabs a[aria-current], #contents a[aria-current], #viewer .scan-modes button[aria-pressed="true"]) {
-  background: var(--window-blue);
-  border-color: var(--window-blue);
-  color: var(--window-light);
+  background: var(--window-accent);
+  border-color: var(--window-accent-border);
+  color: var(--window-ink);
 }
 :is(.explorer-card small, .explorer-case-head span, .explorer-switch, .case-structure div, .folder-tabs,
     .card-meta, .detail-meta-block, .detail-video-link, .explorer-detail .detail-meta-block,
@@ -87,7 +112,7 @@
 :is(.explorer header > p, .explorer-card p, .explorer-detail .detail-copy, .explorer-empty,
     .catalog-heading p:not(.eyebrow), .project-card p, .case-structure small, .empty-state p,
     .eyebrow, .subtitle, .detail-copy, #utility-content, #utility-content .empty-hint) {
-  color: #383838;
+  color: var(--window-muted);
 }
 
 :is(.explorer, #image-viewer, #viewer)::backdrop { background: #0006; }
@@ -118,3 +143,13 @@
 .classic-dialog-content { padding: clamp(10px, 2vw, 24px); }
 #viewer .scan-range input { accent-color: var(--window-blue); }
 #viewer .credit { color: var(--window-blue); }
+
+
+/* Project documents also render independently inside the desktop detail window. */
+.project-page {
+  scrollbar-color: var(--window-shadow) var(--window-hover);
+}
+.project-page body { color: var(--window-ink); }
+.project-page :is(.eyebrow, .subtitle, .detail-copy) { color: var(--window-muted); }
+.project-page :is(.year, .section-number) { background: var(--window-chrome); }
+.project-page .detail-video-link:hover { color: var(--window-blue); }

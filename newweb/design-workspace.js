@@ -1,4 +1,18 @@
 (() => {
+  const motionOff = reduced => reduced.matches || document.body.classList.contains('paused');
+
+  // Use viewport coordinates for both desktop panels and top-layer dialogs.
+  function travelFrames(panel, source) {
+    const rect = panel.getBoundingClientRect();
+    const scale = clamp(Math.min(source.width / rect.width, source.height / rect.height), .12, .65);
+    const x = source.left + source.width / 2 - rect.left - rect.width * scale / 2;
+    const y = source.top + source.height / 2 - rect.top - rect.height * scale / 2;
+    return [
+      {opacity: 0, transform: `translate(${x}px,${y}px) scale(${scale})`},
+      {opacity: 1, transform: 'none'}
+    ];
+  }
+
   function createDirectory(dialog, projects, routeFor, esc) {
     const list = dialog.querySelector('.design-files');
     const count = dialog.querySelector('.design-count');
@@ -39,10 +53,11 @@
     const open = dialog.querySelector('.design-open');
     const art = image.parentElement;
     const info = dialog.querySelector('.design-preview-info');
-    const detailPane = dialog.querySelector('.operations-detail');
-    const detailBack = dialog.querySelector('.operations-preview-link');
-    const detailContent = dialog.querySelector('.operations-detail-content');
-    let selectedId, detailId, transition, copyTransition;
+    let selectedId, transition, copyTransition, scan, incoming;
+    function clearScan() {
+      scan?.cancel();
+      incoming?.cancel();
+    }
 
     function paint(project, source, alt) {
       const intro = project.sections?.[0]?.copy || project.copy?.overview || '';
@@ -61,17 +76,7 @@
     }
 
     return {
-      render(id, project, animate, showDetail) {
-        if (detail) {
-          detailPane.hidden = !showDetail;
-          info.hidden = showDetail;
-          art.hidden = showDetail || !project.cover;
-          if (showDetail && detailId !== id) {
-            detailId = id;
-            detailBack.href = routeFor(id);
-            detailContent.innerHTML = detail(project);
-          }
-        }
+      render(id, project, animate) {
         const captionText = project.title + ' — Project Viewer';
         if (caption.textContent !== captionText) caption.textContent = captionText;
         if (id === selectedId) return;
@@ -86,12 +91,14 @@
         const alt = source === project.hero?.src ? project.hero.alt : project.title;
         const outgoing = art.querySelector('.design-previous-cover');
         const readyCover = image.complete && image.naturalWidth ? image : outgoing;
-        const previous = animate && !reduced.matches && selectedId ? readyCover?.cloneNode() : null;
+        const previous = animate && !motionOff(reduced) && selectedId ? readyCover?.cloneNode() : null;
         transition?.cancel();
+        clearScan();
         outgoing?.remove();
 
         if (previous) {
           previous.classList.add('design-previous-cover');
+          previous.dataset.pending = '';
           previous.removeAttribute('data-design-cover');
           previous.alt = '';
           previous.setAttribute('aria-hidden', 'true');
@@ -99,7 +106,6 @@
         }
         selectedId = id;
         paint(project, source, alt);
-        if (showDetail) art.hidden = true;
         if (root === 'design' && previous) {
           copyTransition?.cancel();
           copyTransition = info.animate([{opacity: .5, transform: 'translateY(4px)'}, {opacity: 1, transform: 'none'}],
@@ -108,9 +114,24 @@
         if (previous) {
           const reveal = () => {
             if (!previous.isConnected) return;
-            transition = previous.animate([{opacity: 1}, {opacity: 0}], {
-              duration: 255, easing: 'ease-out'
-            });
+            delete previous.dataset.pending;
+            if (motionOff(reduced)) { previous.remove(); return; }
+            const timing = {duration: 310, easing: 'steps(18, end)'};
+            if (root === 'design' && image.naturalWidth) {
+              // Reveal both covers along the same horizontal scan, even at different aspect ratios.
+              const height = Math.max(previous.offsetHeight, image.offsetHeight);
+              incoming = image.animate([{clipPath: 'inset(0 0 100%)'},
+                {clipPath: `inset(0 0 ${image.offsetHeight - height}px)`}], timing);
+              scan = art.querySelector('.design-scan').animate([
+                {opacity: 0, transform: 'translateY(0)'},
+                {opacity: .85, offset: .12}, {opacity: .65, offset: .8},
+                {opacity: 0, transform: `translateY(${height}px)`}
+              ], timing);
+              transition = previous.animate([{clipPath: 'inset(0 0 0)'},
+                {clipPath: `inset(${height}px 0 0)`}], timing);
+            } else {
+              transition = previous.animate([{opacity: 1}, {opacity: 0}], {duration: 220, easing: 'ease-out'});
+            }
             transition.onfinish = () => previous.remove();
           };
           image.decode().then(reveal, reveal);
@@ -119,6 +140,7 @@
       },
       reset() {
         transition?.cancel();
+        clearScan();
         copyTransition?.cancel();
         art.querySelector('.design-previous-cover')?.remove();
       }
@@ -150,6 +172,9 @@
 
   function enableWindowControls(dialog, directory, viewer, finishEntrance, isEntering) {
     const windows = [directory, viewer];
+    const boundsOfDesktop = () => dialog.matches(':modal')
+      ? new DOMRect(0, 0, document.documentElement.clientWidth, innerHeight)
+      : dialog.parentElement.getBoundingClientRect();
     const offsets = new Map();
     const sized = new Set();
     const isCompact = () => getComputedStyle(viewer).display === 'contents';
@@ -157,7 +182,7 @@
     let compact;
 
     function place(panel, rect) {
-      const area = dialog.parentElement.getBoundingClientRect();
+      const area = boundsOfDesktop();
       const top = clamp(rect.top, area.top, area.bottom - rect.height);
       const left = clamp(rect.left, area.left, area.right - rect.width);
       const bounds = panel.getBoundingClientRect();
@@ -181,7 +206,7 @@
         return;
       }
 
-      const area = dialog.parentElement.getBoundingClientRect();
+      const area = boundsOfDesktop();
       const minWidth = Math.min(area.width, panel === directory ? 175 : panel === viewer ? 340 : 285);
       const minHeight = Math.min(area.height, panel === directory ? 200 : 275);
       const bounds = resizedBounds(rect, dx, dy, edge, area, minWidth, minHeight);
@@ -265,7 +290,7 @@
       if (compact !== undefined && compact !== nextCompact) reset();
       compact = nextCompact;
       if ((!offsets.size && !sized.size) || dragging || isEntering()) return;
-      const area = dialog.parentElement.getBoundingClientRect();
+      const area = boundsOfDesktop();
       for (const panel of compact ? [dialog] : windows) {
         const rect = panel.getBoundingClientRect();
         const width = Math.min(rect.width, area.width);
@@ -278,107 +303,110 @@
     return reset;
   }
 
-  function enableProjectWindowControls(panel) {
-    const title = panel.querySelector('.design-title');
-    const grip = panel.querySelector('.design-grip');
-    let drag;
-
-    function place(bounds) {
-      panel.classList.add('project-detail-positioned');
-      for (const [property, value] of Object.entries(bounds)) panel.style[property] = value + 'px';
-    }
-
-    function adjust(rect, dx, dy, edge) {
-      const area = viewport();
-      if (edge) {
-        place(resizedBounds(rect, dx, dy, edge, area, Math.min(area.width, 280), Math.min(area.height, 220)));
-        return;
-      }
-      const width = Math.min(rect.width, area.width);
-      const height = Math.min(rect.height, area.height);
-      place({width, height, left: clamp(rect.left + dx, 0, area.width - width),
-        top: clamp(rect.top + dy, 0, area.height - height)});
-    }
-
-    panel.addEventListener('pointerdown', event => {
-      const handle = event.target.closest('[data-resize], .design-title');
-      if (!handle || !event.isPrimary || event.button !== 0 || drag) return;
-      if (handle === title && event.target.closest('button')) return;
-      event.preventDefault();
-      handle.setPointerCapture(event.pointerId);
-      drag = {id: event.pointerId, x: event.clientX, y: event.clientY,
-        edge: handle.dataset.resize, rect: panel.getBoundingClientRect()};
-      panel.classList.toggle('design-dragging', handle === title);
-    });
-    panel.addEventListener('pointermove', event => {
-      if (drag?.id !== event.pointerId) return;
-      adjust(drag.rect, event.clientX - drag.x, event.clientY - drag.y, drag.edge);
-    });
-
-    function stopDrag() {
-      drag = null;
-      panel.classList.remove('design-dragging');
-    }
-    panel.addEventListener('lostpointercapture', event => {
-      if (drag?.id === event.pointerId) stopDrag();
-    });
-    panel.addEventListener('keydown', event => {
-      if (event.target !== title && event.target !== grip) return;
-      const direction = arrowDirections[event.key];
-      if (!direction) return;
-      event.preventDefault();
-      const step = event.shiftKey ? 30 : 8;
-      adjust(panel.getBoundingClientRect(), direction[0] * step, direction[1] * step, event.target.dataset.resize);
-    });
-
-    window.addEventListener('resize', () => {
-      if (!panel.open || !panel.classList.contains('project-detail-positioned')) return;
-      stopDrag();
-      adjust(panel.getBoundingClientRect(), 0, 0);
-    });
-
-    panel.addEventListener('close', () => {
-      stopDrag();
-      panel.classList.remove('project-detail-positioned');
-      for (const property of ['left', 'top', 'width', 'height']) panel.style.removeProperty(property);
-    });
-  }
-
-  function createProjectWindow(launcher) {
+  function createProjectWindow(launcher, reduced, renderDetail) {
     const panel = document.createElement('dialog');
     panel.className = 'project-detail-window';
-    panel.setAttribute('aria-labelledby', 'project-detail-window-title');
     panel.innerHTML = `
-      <header class="design-title" tabindex="0" title="拖动或使用方向键移动窗口">
-        <span class="design-file-icon" aria-hidden="true"></span>
-        <h2 id="project-detail-window-title"></h2>
-        <form method="dialog"><button class="project-detail-close" type="submit" aria-label="关闭项目" autofocus>×</button></form>
-      </header>
-      ${resizeHandles('项目详情')}`;
+      <div class="crt-shade"></div>
+      <div class="crt-machine">
+        <div class="crt-socket">
+          <div class="crt-lit"></div>
+          <div class="crt-glass"><div class="crt-flash"></div></div>
+        </div>
+        <div class="crt-brand" aria-hidden="true">ZHUANZ</div>
+        <button class="crt-exit project-detail-close" type="button" autofocus aria-label="关闭作品详情" title="关闭 (Esc)">×</button>
+        <div class="crt-base" aria-hidden="true"><div class="crt-vents"></div><i></i><i></i><i></i><i></i><i></i></div>
+      </div>`;
     document.body.append(panel);
-    enableProjectWindowControls(panel);
+    const exit = panel.querySelector('.crt-exit');
+    const machine = panel.querySelector('.crt-machine');
+    const glass = panel.querySelector('.crt-glass');
     const origin = location.protocol === 'file:' ? 'null' : location.origin;
-    let frame;
+    let frame, returnTo, onDismiss, closing = false;
+    let animations = [];
 
+    function clearMotion() {
+      for (const animation of animations) {
+        animation.onfinish = null;
+        animation.cancel();
+      }
+      animations = [];
+    }
+
+    function finish() {
+      clearMotion();
+      if (!panel.open) return;
+      panel.close();
+      frame.remove();
+      frame = null;
+      closing = false;
+      (returnTo || launcher).focus({preventScroll: true});
+      onDismiss = null;
+    }
+
+    function transition(out) {
+      const map = returnTo?.closest('.design-map');
+      function play(element, frames) {
+        animations.push(element.animate(frames, {
+          duration: out ? 620 : 940, fill: 'both', direction: out ? 'reverse' : 'normal'
+        }));
+      }
+      play(panel.querySelector('.crt-shade'), [{opacity:0}, {opacity:1,offset:.55}, {opacity:1}]);
+      const ease='cubic-bezier(.33,0,.15,1)'
+      if (map) play(map,[{transform:'scale(1)',opacity:1,easing:'cubic-bezier(.52,0,.7,.48)'},{transform:'scale(2.35)',opacity:0,offset:.55},{opacity:0,transform:'scale(2.35)'}])
+      play(machine,[{opacity:0,transform:'scale(.66)',offset:0},{opacity:0,transform:'scale(.77)',offset:.28,easing:ease},{opacity:1,transform:'scale(.974)',offset:.58,easing:ease},{opacity:1,transform:'scale(1)'}])
+      const reveal=[{transform:'scale(.001,.003)',opacity:0},{transform:'scale(.001,.003)',opacity:0,offset:.39,easing:ease},{transform:'scale(.98,.006)',opacity:1,offset:.57,easing:ease},{transform:'scale(1,1)',opacity:1,offset:.94},{transform:'none',opacity:1}]
+      play(panel.querySelector('.crt-glass'),reveal);play(panel.querySelector('.crt-lit'),reveal)
+      play(panel.querySelector('.crt-flash'),[{opacity:1},{opacity:1,offset:.57},{opacity:.12,offset:.77},{opacity:0}])
+      play(exit,[{opacity:0},{opacity:0,offset:.72},{opacity:1}])
+      animations.at(-1).onfinish = out ? completeDismiss : clearMotion;
+    }
+
+    function completeDismiss() {
+      const callback = onDismiss;
+      finish();
+      callback?.();
+    }
+
+    function dismiss() {
+      if (closing || !panel.open) return;
+      closing = true;
+      if (motionOff(reduced)) return completeDismiss();
+      if (animations.length) {
+        animations.at(-1).onfinish = completeDismiss;
+        for (const animation of animations) animation.reverse();
+      } else transition(true);
+    }
+
+    exit.onclick = dismiss;
+    panel.addEventListener('cancel', event => { event.preventDefault(); dismiss(); });
     window.addEventListener('message', event => {
       if (panel.open && frame && event.source === frame.contentWindow &&
-          event.origin === origin && event.data === 'portfolio:close-project') panel.close();
-    });
-    panel.addEventListener('close', () => {
-      frame?.remove();
-      frame = null;
-      launcher.focus({preventScroll: true});
+          event.origin === origin && event.data === 'portfolio:close-project') dismiss();
     });
 
-    return (id, title) => {
+    function show(id, title, target, callback) {
       if (!id || panel.open) return;
-      panel.querySelector('h2').textContent = title;
-      frame = document.createElement('iframe');
-      frame.title = title + ' — 项目详情';
-      frame.src = 'project.html?project=' + encodeURIComponent(id) + '&embed=1&v=project-width';
-      panel.append(frame);
+      returnTo = target;
+      onDismiss = callback;
+      panel.setAttribute('aria-label', title + ' — 项目详情');
+      if (renderDetail) {
+        frame = document.createElement('div');
+        frame.className = 'operations-detail case-scroll';
+        frame.tabIndex = 0;
+        frame.innerHTML = renderDetail(id);
+      } else {
+        frame = document.createElement('iframe');
+        frame.title = title + ' — 项目详情';
+        frame.src = 'project.html?project=' + encodeURIComponent(id) + '&embed=1&v=project-palette';
+      }
+      frame.classList.add('crt-content');
+      glass.prepend(frame);
       panel.showModal();
-    };
+      if (!motionOff(reduced)) transition(false);
+    }
+    show.reset = finish;
+    return show;
   }
 
   window.createProjectWorkspace = ({label, root, projects, detail, esc, reduced, go, close}) => {
@@ -420,7 +448,7 @@
           <nav class="design-path" aria-label="路径导航"></nav>
         </div>
         <div class="design-preview-scroll" tabindex="0">
-          <div class="design-art"><img class="design-preview-image" ${detail ? '' : 'data-design-cover'} alt="" decoding="async"></div>
+          <div class="design-art"><img class="design-preview-image" ${detail ? '' : 'data-design-cover'} alt="" decoding="async"><i class="design-scan" aria-hidden="true"></i></div>
           <div class="design-preview-info">
             <div class="design-project-copy">
               <h1 class="design-preview-title"></h1>
@@ -432,10 +460,6 @@
               ? '<a class="design-open" data-design-route>Open Project <span aria-hidden="true">→</span></a>'
               : '<button class="design-open" type="button" aria-haspopup="dialog">Open Project <span aria-hidden="true">→</span></button>'}
           </div>
-          ${detail ? `<div class="operations-detail" hidden>
-            <a class="operations-preview-link design-open" data-design-route>← 返回预览</a>
-            <div class="operations-detail-content"></div>
-          </div>` : ''}
         </div>
         ${resizeHandles('Project Viewer')}
       </section>
@@ -488,32 +512,47 @@
       viewer.reset();
     }
 
-    function reveal(trigger) {
-      if (!trigger || reduced.matches) return;
-      const source = trigger.getBoundingClientRect();
+    let origin, disk, openProject, closing = false;
+    function moveWindows(out) {
+      finishEntrance();
+      if (motionOff(reduced) || !origin?.isConnected) return;
+      const source = (origin.querySelector('img') || origin).getBoundingClientRect();
+      if (!source.width || source.bottom <= 0 || source.top >= innerHeight) return;
       const compact = getComputedStyle(previewWindow).display === 'contents';
-      const main = compact ? dialog : previewWindow;
-      const rect = main.getBoundingClientRect();
-      if (!source.width || !rect.width) return;
-      if (isDesign) {
-        const panels = compact ? [main] : [directory, main];
-        panels.forEach((panel, index) => entrance.push(panel.animate([
-          {opacity: 0, transform: 'translateY(12px) scale(.975)'},
-          {opacity: 1, transform: 'none'}
-        ], {duration: 245, delay: index * 85, fill: 'backwards', easing: 'cubic-bezier(.2,.78,.24,1)'})));
-        return;
-      }
-      entrance.push(main.animate([
-        {opacity: .4, transform: `translate(${source.left - rect.left}px,${source.top - rect.top}px) scale(${source.width / rect.width},${source.height / rect.height})`},
-        {opacity: 1, transform: 'none'}
-      ], {duration: 600, easing: 'cubic-bezier(.2,.78,.24,1)'}));
-      if (!compact) entrance.push(directory.animate([
-        {opacity: 0, transform: 'translate(-18px,9px) scale(.98)'},
-        {opacity: 1, transform: 'none'}
-      ], {duration: 480, delay: 180, fill: 'backwards', easing: 'cubic-bezier(.2,.78,.24,1)'}));
+      const panels = compact ? [dialog] : dialog.matches(':modal')
+        ? [previewWindow, directory] : [directory, previewWindow];
+      if (out) panels.reverse();
+      panels.forEach((panel, index) => {
+        const frames = travelFrames(panel, source);
+        entrance.push(panel.animate(out ? frames.reverse() : frames, {
+          duration: out ? 210 : 390, delay: index * (out ? 32 : 65),
+          fill: out ? 'forwards' : 'backwards',
+          easing: out ? 'cubic-bezier(.5,0,.8,.45)' : 'cubic-bezier(.18,.8,.24,1)'
+        }));
+      });
     }
 
-    function render(route, {trigger, canBack, canForward}) {
+    function dismiss() {
+      if (disk) { disk.eject(); return; }
+      if (closing) return;
+      moveWindows(true);
+      if (!entrance.length) { close(origin); return; }
+      closing = true;
+      const last = entrance.at(-1);
+      last.finished.then(() => {
+        if (closing && dialog.open) close(origin);
+      }, () => { closing = false; });
+    }
+
+    function render(route, {trigger, fromGallery, canBack, canForward}) {
+      if (closing) { closing = false; finishEntrance(); }
+      if (dialog.open && (disk ? fromGallery : dialog.matches(':modal') !== fromGallery)) {
+        disk?.dispose();
+        disk = null;
+        cancelMotion();
+        resetWindows();
+        dialog.close();
+      }
       const [id, project] = ordered.find(([key]) => key === route.id) || ordered[0];
       const wasOpen = dialog.open;
       const key = routeFor(id) + (route.detail ? '?view=detail' : '');
@@ -523,16 +562,27 @@
       back.disabled = !canBack;
       forward.disabled = !canForward;
       renderDirectory(id);
-      viewer.render(id, project, wasOpen, route.detail);
+      if (newRoute) openProject.reset();
+      viewer.render(id, project, wasOpen);
       if (!wasOpen) {
         setView('preview');
-        dialog.show();
-        closeButton.focus({preventScroll: true});
-        reveal(trigger);
+        origin = trigger;
+        if (!fromGallery && trigger?.dataset.page === label) {
+          disk = window.startWorkspaceDisk?.(dialog, trigger, () => close(origin), openProject);
+        }
+        if (!disk) {
+          if (fromGallery) dialog.showModal();
+          else dialog.show();
+          moveWindows(false);
+        }
+        (dialog.querySelector('.map-enter') || closeButton).focus({preventScroll: true});
       }
       if (newRoute || !wasOpen) {
         if (!wasOpen) directoryScroll.scrollTop = restored?.directory || 0;
         previewScroll.scrollTop = restored?.preview || 0;
+      }
+      if (route.detail && detail) {
+        openProject(id, project.title, open, () => go(routeFor(id)));
       }
       workspaceTitle = project.title + ' — ' + label + ' Archive';
     }
@@ -559,16 +609,17 @@
         setView(button.dataset.viewTarget);
       };
     });
-    closeButton.onclick = close;
+    closeButton.onclick = dismiss;
+    dialog.addEventListener('cancel', event => { event.preventDefault(); dismiss(); });
     back.onclick = () => { setView('preview'); history.back(); };
     forward.onclick = () => { setView('preview'); history.forward(); };
     dialog.addEventListener('pointerdown', () => window.raiseDesktopWindow(dialog));
     dialog.addEventListener('focusin', () => window.raiseDesktopWindow(dialog));
     dialog.addEventListener('keydown', event => {
-      if (event.key === 'Escape') { event.preventDefault(); close(); }
+      if (event.key === 'Escape') { event.preventDefault(); dismiss(); }
     });
+    openProject = createProjectWindow(open, reduced, detail && (id => detail(projects[id])));
     if (!detail) {
-      const openProject = createProjectWindow(open);
       open.addEventListener('click', () => openProject(open.dataset.project, open.dataset.title));
     }
     reduced.addEventListener('change', () => {
@@ -584,7 +635,11 @@
       save,
       render,
       hide() {
+        openProject.reset();
         if (!dialog.open) return;
+        disk?.dispose();
+        disk = null;
+        closing = false;
         cancelMotion();
         resetWindows();
         dialog.close();

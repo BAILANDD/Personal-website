@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 400 220" preserveAspectRatio="none" shape-rendering="crispEdges">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#281a70"/><stop offset=".42" stop-color="#5c3aca"/>
+      <stop offset=".68" stop-color="#ac79e9"/><stop offset=".83" stop-color="#ffc0bd"/>
+    </linearGradient>
+    <linearGradient id="grass" x2="0" y2="1"><stop stop-color="#65bdb2"/><stop offset="1" stop-color="#366393"/></linearGradient>
+    <pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse">
+      <path fill="#ffd7ff" opacity=".18" d="M0 0h1v1H0zm2 2h1v1H2z"/>
+    </pattern>
+    <pattern id="stars" width="98" height="71" patternUnits="userSpaceOnUse">
+      <path fill="#e1d5ff" d="M3 17h1v1H3zm12 21h1v1h-1zm33-29h1v1h-1zm22 24h1v1h-1zm-25 9h1v1h-1zm41 25h1v1h-1zm-60-8h1v1h-1zm44-56h1v1h-1z"/>
+      <path fill="#ac90ff" d="M8 56h1v1H8zm21-45h1v1h-1zm5 32h1v1h-1zm26-22h1v1h-1zm26 1h1v1h-1zm-23 40h1v1h-1zm-6-13h1v1h-1z"/>
+    </pattern>
+    <path id="spark" fill="#fff6b7" d="M0-3h1v3h2v1H1v3H0V1h-2V0h2z"/>
+    <g id="cloud">
+      <path fill="#9b80ed" d="M0 0v-2h6v-3h6v-3h7v-4h4v-3h12v2h5v5h6v2h9v3h6v2h7v1z"/>
+      <path fill="#ebcaff" d="M0-2h6v-3h6v-3h7v-4h4v-3h12v2H24v2h-3v5h-8v2H7v2zM38-10h2v2h6v1h-8z"/>
+      <path fill="#7257cd" d="M10 0v-2h12v-2h5v-2h5v3h9v2h15v1zM37 2h22v1H37zM4 3h9v1H4z"/>
+    </g>
+    <g id="daisy">
+      <path fill="#164064" d="M0 0h1v8H0zM-3 4h2v1h1v2h-2V6h-1zM1 5h1V4h2v2H1z"/>
+      <path fill="#fff4dc" d="M-1-3h3v2h2v3H2v2h-3V2h-2v-3h2z"/>
+      <path fill="#ffbb4c" d="M-1-1h3v3h-3z"/>
+    </g>
+    <pattern id="blades" width="29" height="13" patternUnits="userSpaceOnUse">
+      <path fill="#a4f1c3" opacity=".5" d="M3 4h2v1H3zM18 9h2v1h-2zm3-2h1v2h-1z"/>
+      <path fill="#162564" opacity=".34" d="M9 10h3v1H9zM22 1h4v1h-4z"/>
+    </pattern>
+    <path id="hill" d="M0 169h10v-2h12v-2h28v1h12v2h9v2h12v3h11v3h12v3h14v3h16v2h20v2h72v-4h48v-4h45v-5h22v-4h12v-3h8v-3h11v-2h15v-1h11v60H0z"/>
+    <path id="near" d="M0 188h16v1h14v2h14v3h16v3h18v2h19v2h34v-2h25v-3h50v-1h66v4h34v-2h24v-3h12v-3h9v-3h11v-3h13v-2h13v-1h12v38H0z"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h400v220H0z"/>
+  <path fill="url(#stars)" d="M0 0h400v145H0z"/>
+  <use xlink:href="#spark" x="11" y="30"/><use xlink:href="#spark" x="46" y="52"/>
+  <use xlink:href="#spark" x="376" y="19"/><use xlink:href="#spark" x="359" y="76"/>
+  <use xlink:href="#spark" x="92" y="9"/><use xlink:href="#spark" x="389" y="49"/>
+  <use xlink:href="#spark" x="27" y="96"/><use xlink:href="#spark" x="383" y="114"/>
+  <g transform="translate(27 17)">
+    <path fill="#ffed85" d="M0 0h6v2H3v3H1v8h2v3h3v2h9v-2h3v-3h2v5h-2v3h-3v2h-4v1H1v-1h-4v-2h-3v-3h-2V7h2V4h3V2h3z"/>
+    <path fill="#ffba72" d="M-8 15h2v3h3v2h4v2h10v-1h4v2h-4v1H1v-1h-4v-2h-3v-3h-2z"/>
+    <use xlink:href="#spark" x="12" y="7"/>
+  </g>
+  <use xlink:href="#cloud" x="-18" y="71" opacity=".8"/>
+  <use xlink:href="#cloud" x="362" y="93" opacity=".82"/>
+  <use xlink:href="#cloud" x="16" y="126" opacity=".64"/>
+  <use xlink:href="#cloud" x="315" y="47" opacity=".5"/>
+  <use xlink:href="#cloud" x="361" y="149" opacity=".65"/>
+  <path fill="url(#dots)" d="M0 130h400v53H0z"/>
+  <path fill="#876acb" d="M0 153h9v2h7v2h9v3h14v2h14v-4h9v-3h13v-3h17v-2h20v1h19v3h12v4h13v5h150v-3h20v-4h11v-3h13v-1h15v2h10v2h12v3h13v61H0z"/>
+  <use xlink:href="#hill" fill="#b3edb1" y="-1"/>
+  <use xlink:href="#hill" fill="url(#grass)"/><use xlink:href="#hill" fill="url(#blades)"/>
+  <!-- The lawn's little portal and checkerboard path, seen from inside the disk. -->
+  <g transform="translate(28 145)">
+    <path fill="#382564" d="M0 25V9h2V5h3V2h4V0h9v2h4v3h3v4h2v16z"/>
+    <path fill="#efcaff" d="M1 24V9h2V5h3V3h4V1h7v2h4v2h3v4h1v15h-4V10h-2V8h-3V6h-6v2H7v3H5v13z"/>
+    <path fill="#9980d8" d="M1 14h4v1H1zm0 6h4v1H1zM21 12h4v12h-4zM12 1h1v5h-1z"/>
+    <path fill="#b277fb" d="M6 24V12h2V9h3V7h5v2h2v2h2v13z"/>
+    <path fill="#4332a3" d="M6 18h2v-4h2v-2h6v2h2v6h-3v-4h-4v3h2v2h4v3H6z"/>
+    <path fill="#85f6ed" d="M6 21h3v2h4v1H6zm7-12h3v1h2v2h2v5h-2v-4h-2v-2h-3z"/>
+    <use xlink:href="#spark" x="13" y="17"/>
+  </g>
+  <path fill="#fff4e0" d="M33 169h16v2h-5v2h-6v2h-5v3h-3v3h7v3h13v3h14v4h12v5h8v7H22v-6h-7v-5H9v-9h3v-5h5v-3h5v-2h6v-2h5z"/>
+  <path fill="#3a306a" d="M33 169h4v2h-4zm8 0h4v2h-4zm-9 2h5v2h-5zm7 0h5v2h-5zm-17 2h5v2h-5zm10 0h6v2h-6zm-10 2h6v3h-6zm-10 3h6v3h-6zm11 0h7v3h-7zm-5 3h7v3h-7zm12 0h7v3h-7zm-21 3h9v4H9zm16 0h9v4h-9zm17 0h8v4h-8zm-24 4h10v5H18zm16 0h10v5H34zm19 0h10v5H53zm-24 5h12v5H29zm20 0h14v6H49z"/>
+  <use xlink:href="#near" fill="#86cfa9" y="-1"/>
+  <use xlink:href="#near" fill="#304883"/><use xlink:href="#near" fill="url(#blades)"/>
+  <use xlink:href="#daisy" x="11" y="201"/><use xlink:href="#daisy" x="361" y="199"/>
+  <use xlink:href="#daisy" x="380" y="173"/><use xlink:href="#daisy" x="76" y="181"/>
+  <use xlink:href="#daisy" x="117" y="208"/><use xlink:href="#daisy" transform="translate(389 205) scale(1.6)"/>
+  <use xlink:href="#daisy" transform="translate(49 208) scale(1.4)"/>
+</svg>

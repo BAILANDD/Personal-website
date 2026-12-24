@@ -55,7 +55,6 @@
     if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
         !window.openExplorer) return;
     event.preventDefault();
-    window.scrollTo({top: 0, behavior: 'instant'});
-    window.openExplorer('Design', link.dataset.project);
+    window.openExplorer('Design', link.dataset.project, link);
   });
 })();
