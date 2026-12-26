@@ -24,6 +24,8 @@
  const toView=v=>basis[0].map((_,i)=>basis[0][i]*v[0]+basis[1][i]*v[1]+basis[2][i]*v[2]);
  const locationVector=({lat,lon})=>[Math.cos(lat*rad)*Math.sin(lon*rad),Math.sin(lat*rad),Math.cos(lat*rad)*Math.cos(lon*rad)];
  const pointers=new Map();
+ // The return transition starts at the current zoom and orbital positions.
+ const departure={speed:0};
  const orbitRoll=-.21;
  let orbitOffset=0,orbitTime=0;
  let active=-1,since=0,target=null,films=[],w,h,cx,cy,baseRadius,zoom=1;
@@ -154,9 +156,11 @@
  });
  const landLetters='.:+xo#%@',ocean='·.:+';
  let last=0;
+ stage.orbitState=()=>({cx,cy,radius:baseRadius*zoom,films,departure});
  function draw(now){
   const dt=Math.min(40,now-(last||now));last=now;
-  if(target){
+  if(departure.speed)rotate(...basis[1],-dt*departure.speed);
+  else if(target){
    const [x,y,z]=toView(target),length=Math.hypot(x,y),distance=Math.atan2(length,z);
    if(distance<.006)target=null;
    else rotate(length>1e-7?y/length:1,length>1e-7?-x/length:0,0,
@@ -165,6 +169,7 @@
   const r=baseRadius*zoom;
   m.clearRect(0,0,w,h);
   function orbitLine(start){
+   if(departure.speed)return;
    const {a,b}=orbitSize();
    m.beginPath();m.ellipse(cx,cy,a,b,orbitRoll,start,start+Math.PI);
    m.strokeStyle='#9078bfba';m.lineWidth=1.5;m.stroke();
@@ -202,6 +207,7 @@
     const clock=window.portalClock??(4.36+orbitTime);
     const t=overview?orbitOffset+Number(f.dataset.slot)*Math.PI/4+1.22+.28*(clock-3.6):orbitOffset+(reduced.matches?.43+i*1.64:Math.PI*1.45+i*1.57+2.7*(1-Math.exp(-orbitTime*1.1))+.19*orbitTime);
     const z=Math.sin(t),[x,y]=project(t),s=overview?(145+36*z)/193:.72+z*.23;
+    f.orbitAngle=t;
     f.hidden=false;f.style.left=x+'px';f.style.top=y+'px';f.style.zIndex=z>=0?4:1;
     if(overview){
      f.style.width=Math.min(193*r/318,w*.17)+'px';
