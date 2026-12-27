@@ -9,8 +9,11 @@
     const width = desktop.clientWidth, height = desktop.clientHeight;
     const {scale,offsetX,offsetY} = sceneGeometry(width,height);
     // Drive and LED coordinates are measured on the 1280px-wide reference desktop.
-    const unit = scale * 1672 / 1280;
-    const driveX = offsetX + 922*unit, driveY = offsetY + 319*unit;
+    const pc = desktop.classList.contains('phone-scene')
+      ? desktop.querySelector('.phone-pc').getBoundingClientRect() : null;
+    const unit = pc ? pc.width / 695 : scale * 1672 / 1280;
+    const driveX = pc ? pc.left + pc.width*.817 : offsetX + 922*unit;
+    const driveY = pc ? pc.top + pc.height*.332 : offsetY + 319*unit;
     if (scrollY > 1 ||
         document.querySelector('.design-workspace[open], .utility-window:not([hidden])')) return;
 
@@ -20,7 +23,8 @@
     disk.alt = '';
     const led = document.createElement('div');
     led.className = 'disk-led';
-    Object.assign(led.style, {left:offsetX+956*unit+'px',top:offsetY+394*unit+'px',
+    Object.assign(led.style, {left:(pc ? pc.left+pc.width*.864 : offsetX+956*unit)+'px',
+      top:(pc ? pc.top+pc.height*.423 : offsetY+394*unit)+'px',
       width:9*unit+'px',height:9*unit+'px'});
     const map = window.createDesignMap(dialog,eject,open);
     const one=q=>map.querySelector(q)
@@ -141,7 +145,7 @@
       const s = (a,b) => ease(clamp((time-a)/(b-a)));
       const lean = s(0,730)-s(960,1710), push = s(1030,1810);
       const z = 1+.47*lean+(zoom-1)*push;
-      const x = width/2-(mix(width/2,cx,push)+(driveX-cx)*.51*lean)*z;
+      const x = width/2-(mix(width/2,cx,push)+(driveX-cx)*(pc ? .92 : .51)*lean)*z;
       const y = height/2-(mix(height/2,cy,push)+(driveY-height/2)*lean)*z;
       desktop.style.transform = `translate(${x}px,${y}px) scale(${z})`;
 
@@ -204,7 +208,7 @@
     dialog.addEventListener('keydown',e=>{
       if (direction && e.key !== 'Escape') { e.preventDefault(); e.stopPropagation(); }
     },{capture:true,signal:events.signal});
-    if (driveX + 56*unit > width || height > innerHeight + 1 || reduced.matches || document.body.classList.contains('paused')) stop();
+    if ((!pc && driveX + 56*unit > width) || height > innerHeight + 1 || reduced.matches || document.body.classList.contains('paused')) stop();
     else { draw(); frame = requestAnimationFrame(tick); }
     return {eject, dispose() {
       events.abort();

@@ -80,6 +80,7 @@
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
     const road=createRoad(map.querySelector('.map-road'));
     const compact=matchMedia('(max-aspect-ratio:6/5)');
+    const single=matchMedia('(max-width:760px) and (max-aspect-ratio:6/5)');
     let index=ops?0:1, position=index, target=index, frame, drag, dragged=false;
     const pins=[];
     const stops=ids.map((id,i)=>{
@@ -118,15 +119,15 @@
     function layout(value) {
       position=value;
       if(dragged && drag)caption(wrap(Math.round(value)));
-      const small=compact.matches;
+      const small=compact.matches, solo=single.matches;
       road(-value*380);
       stops.forEach((stop,j)=>{
         const d=nearest(j-value), distance=Math.abs(d), t=Math.min(1,distance);
         const pin=pins[j];
-        const x=d*(small?34:37.5);
-        const top=small?59*t:(d<0?-13:-10)*t;
+        const x=d*(solo?100:small?34:37.5);
+        const top=solo?10:small?59*t:(d<0?-13:-10)*t;
         const center=ids[j]==='laststop'?1:small ? .83:.91;
-        const side=small ? .385:d<0?.535:.58;
+        const side=solo ? center*.9 : small ? .385:d<0?.535:.58;
         const scale=center+(side-center)*t;
         stop.style.transform=`translate(${x/(small ? .82:.46)}%,${top}%) scale(${scale})`;
         stop.style.zIndex=distance<.5?3:2;
@@ -134,7 +135,7 @@
         const y=roadY(836+x*16.72/1.08)/941;
         pin.style.top=(small?44+40*y:100*y)+'%';
         pin.style.scale=1-.15*t;
-        stop.style.visibility=pin.style.visibility=distance>1.95?'hidden':'';
+        stop.style.visibility=pin.style.visibility=distance>=(solo?1:1.95)?'hidden':'';
       });
     }
     function select(i,animate=true){
@@ -176,7 +177,7 @@
       if(!e.isPrimary||e.button!==0)return;
       dragged=false;
       if(e.target.closest('nav,.map-enter,.map-eject'))return;
-      drag={x:e.clientX,id:e.pointerId,step:map.clientWidth*(compact.matches ? .34:.375)};
+      drag={x:e.clientX,id:e.pointerId,step:map.clientWidth*(single.matches ? .65 : compact.matches ? .34:.375)};
     };
     map.onpointermove=e=>{
       if(!drag||e.pointerId!==drag.id)return;
@@ -192,6 +193,8 @@
       layout(drag.start-dx*.65/drag.step);
     };
     map.onpointerup=map.onpointercancel=map.onlostpointercapture=e=>{
+      // Ignore the child losing implicit touch capture when the map takes over.
+      if(e.type==="lostpointercapture"&&e.target!==map)return;
       if(!drag||drag.id!==e.pointerId)return;
       const dx=e.clientX-drag.x;
       drag=null;

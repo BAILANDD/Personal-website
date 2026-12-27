@@ -36,17 +36,51 @@ document.querySelector('#motion').onclick=e=>{const paused=document.body.classLi
 
 // Match CSS background-size: cover, including its centered crop.
 const desktop = document.querySelector('.desktop');
+// Across each bend the road gets wider as it approaches the viewer.
+function buildPhoneRoad(svg) {
+  const point=(t,lane)=>{
+    const center=54+172*t**1.3-(16+22*t)*Math.sin(4.6*Math.PI*t);
+    const half=28+102*t**1.65;
+    return (center+half*lane).toFixed(2)+','+(400*t).toFixed(2);
+  };
+  const rows=18,cols=6;
+  const y=i=>(Math.exp(1.85*i/rows)-1)/(Math.exp(1.85)-1);
+  let dark='',light='';
+  for(let row=0;row<rows;row++){
+    for(let col=0;col<cols;col++){
+      let cell='';
+      for(let j=0;j<=10;j++)cell+=(j?'L':'M')+point(y(row+j/10),2*col/cols-1);
+      for(let j=10;j>=0;j--)cell+='L'+point(y(row+j/10),2*(col+1)/cols-1);
+      if((row+col)%2)dark+=cell+'Z';else light+=cell+'Z';
+    }
+  }
+  svg.innerHTML='<path d="'+light+dark+'" fill="#fff7e8" stroke="#fff7e8" stroke-width="1"/><path d="'+dark+'" fill="#221e32"/>';
+}
+
 function alignScreen() {
   const width = desktop.clientWidth, height = desktop.clientHeight;
   const {scale,offsetX,offsetY,arch}=sceneGeometry(width,height);
   const scene = {left:offsetX, top:offsetY, width:1672*scale, height:941*scale};
   for (const [key,value] of Object.entries(scene)) desktop.style.setProperty('--scene-' + key, value + 'px');
   const entrance=document.querySelector('.arch-entry');
+  const phone=matchMedia('(max-width:760px) and (orientation:portrait)').matches;
+  desktop.classList.toggle('phone-scene',phone);
+  const values = {x:offsetX + 612 * scale, y:offsetY + 226 * scale, width:430 * scale, height:398 * scale, font:17 * scale};
+  if(phone){
+    const pcWidth=width*1.16,pcHeight=Math.min(height*.56,width*1.12);
+    const left=width*.195,top=height*.51-pcHeight*.435;
+    const horizon=height*.512;
+    for(const [key,value] of Object.entries({left,top,width:pcWidth,height:pcHeight,horizon}))
+      desktop.style.setProperty('--pc-'+key,value+'px');
+    Object.assign(values,{x:left+pcWidth*.185,y:top+pcHeight*.096,width:pcWidth*.44,height:pcHeight*.512,font:width*.024});
+    Object.assign(arch,{x:width*.005,y:horizon-width*.205,width:width*.26,height:width*.205});
+    const road=desktop.querySelector('.phone-road');
+    if(!road.childElementCount)buildPhoneRoad(road);
+  }
   Object.assign(entrance.style,{left:arch.x+'px',top:arch.y+'px',width:arch.width+'px',height:arch.height+'px'});
   const clipped=arch.x<0 || arch.x+arch.width>width || arch.y<0 || arch.y+arch.height>height;
   document.querySelector('.photography-fallback').hidden=!clipped;
   entrance.hidden=clipped;
-  const values = {x:offsetX + 612 * scale, y:offsetY + 226 * scale, width:430 * scale, height:398 * scale, font:17 * scale};
   for (const [key,value] of Object.entries(values)) desktop.style.setProperty('--screen-' + key, value + 'px');
   // Project the UI rectangle onto the photographed screen plane.
   // Right edge starts 5% lower and ends 2% higher than the left edge.

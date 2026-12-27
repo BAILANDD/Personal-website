@@ -326,3 +326,88 @@
     left: calc(var(--x) / 1672 * 100% - var(--flower-inset));
   }
 }
+
+/* Portrait scene. The screen sits behind the transparent computer bezel. */
+.phone-landscape { display:none; }
+@media (max-width:760px) and (orientation:portrait) {
+  .desktop { min-height:0; height:100svh; }
+}
+.phone-scene::before {
+  top:calc(var(--pc-horizon) - 7vw);
+  background:url('assets/草地.png') 74% 64% / 262% 205% no-repeat;
+  z-index:0;
+}
+.phone-scene .phone-landscape {display:block;pointer-events:none}
+.phone-scene .desktop-clouds {width:340%;height:66%;left:0;top:0}
+.phone-road {
+  position:absolute;left:0;top:calc(var(--pc-horizon) - 1px);
+  width:100%;height:calc(100% - var(--pc-horizon) + 2px);
+  filter:drop-shadow(0 3px 3px #2f311f50);
+}
+.phone-pc {
+  position:absolute;z-index:2;top:var(--pc-top);left:var(--pc-left);
+  width:var(--pc-width);height:var(--pc-height);
+  background:url('assets/电脑.png') center / 100% 100% no-repeat;
+  filter:drop-shadow(0 2vw 1vw #211c313d);
+}
+.phone-scene .arch-entry::before {
+  content:"";position:absolute;inset:0;
+  background:url('assets/desktop-lawn.webp') 11.38% 60.17% / 939.33% 672.14%;
+  clip-path:inset(0 0 1.4% round 50% 50% 0 0);
+}
+.phone-scene .arch-entry svg {position:relative;display:block}
+.phone-floppies {
+  position:absolute;z-index:2;left:3%;top:73%;width:32vw;height:21.5vw;
+  background:url('assets/desktop-lawn.webp') 15.66% 88.32% / 597.14% 500.53%;
+  clip-path:polygon(0 57%,30% 45%,23% 22%,24% 18%,68% 6%,74% 9%,95% 66%,94% 69%,88% 71%,87% 76%,37% 95%,4% 78%,4% 71%,0 66%);
+  transform:rotate(-5deg);filter:drop-shadow(0 3px 2px #0005);
+}
+.phone-scene .shortcuts {left:5%;top:5%;width:51%;scale:1;gap:0}
+.phone-scene .shortcuts button {width:12vw}
+.phone-scene .music {left:auto;right:5%;top:8%;bottom:auto;width:32%;transform-origin:top right}
+.phone-scene .star {top:15%;left:10%;width:14vw}
+.phone-scene .desktop-flowers {inset:0;width:100%;height:100%}
+.phone-scene .daisy-near-left {left:-4%;width:22%;top:88%}
+.phone-scene .daisy-left {left:16%;width:11%;top:83%}
+.phone-scene .daisy-near-right {left:81%;width:25%;top:85%}
+.phone-scene .daisy-hill {left:3%;width:10%;top:61%}
+.phone-scene #screen-content {padding:16% 6% 0}
+.phone-scene .intro {font-size:1.08em;line-height:1.18;margin:4% 0 7% 5%}
+.phone-scene .hello {font-size:2.7em}
+.phone-scene .primary-tiles {grid-template-columns: .92fr 1.08fr;gap:4%}
+.phone-scene .primary-tiles .tile {padding:.55em 0;min-height:0;font-size:1.15em}
+.phone-scene .primary-tiles .tile i {font-size:1.7em;margin-bottom:.48em}
+.phone-scene .primary-tiles .tile small {font-size:.94em;margin-top:.45em}
+.phone-scene .mobile-note {display:none}
+
+@media (max-height:700px) {
+  .phone-scene .music {top:5%;scale:.72}
+}
+@media (min-aspect-ratio:2/3) {
+  .phone-scene #screen-content {padding-top:9%}
+  .phone-scene .hello {font-size:2.25em}
+  .phone-scene .intro {margin:2% 0 4% 5%}
+  .phone-scene .primary-tiles .tile {padding:.25em 0}
+}
+@media (orientation:landscape) and (pointer:coarse) and (max-height:540px) {
+  .desktop {min-height:0;height:100svh}
+  .shortcuts {display:grid;left:4%;width:6%;gap:2svh}
+  .shortcuts button {width:100%}
+  .music {top:6%;bottom:auto;left:auto;right:3%;width:16%}
+  .primary-tiles .tile {min-height:0;padding:.4em .1em}
+  .primary-tiles .tile i {margin-bottom:.3em}
+  .primary-tiles .tile small {margin-top:.35em}
+}
+
+/* Reveal the drive beyond the right bezel only during disk insertion/ejection. */
+html:has(.disk-session.in-flight) .phone-scene.disk-stage {overflow:visible}
+html:has(.disk-session.in-flight) .phone-scene.disk-stage::after {
+  content:"";position:absolute;inset:0 -55% 0 99.9%;z-index:-1;
+  background:linear-gradient(#0f4ca4,#217cc9 45%,#36a4e3);
+}
+html:has(.disk-session.in-flight) .phone-scene .phone-landscape::before {
+  content:"";position:absolute;left:100%;top:calc(var(--pc-horizon) - 7vw);
+  bottom:0;width:100%;transform:scaleX(-1);
+  background:url('assets/草地.png') 74% 64% / 262% 205% no-repeat;
+}
+body:has(.phone-scene.disk-stage) {overflow-x:clip;}
